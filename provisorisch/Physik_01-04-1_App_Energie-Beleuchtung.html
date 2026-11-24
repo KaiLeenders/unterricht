@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lohnt sich neues Licht?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Gleicher Stil wie Physik_01-03-1. Eine Aufgabe pro Bildschirm, damit auf dem Handy wenig gescrollt werden muss. */
+:root{
+  --bg:#f2f5f6; --surface:#ffffff; --ink:#15232b; --muted:#56666f; --line:#d3dce0;
+  --accent:#0c6a72; --accent-ink:#ffffff; --accent-soft:#e0eff0;
+  --plus:#c52e3a; --minus:#2456c8; --force:#c96a00;
+  --ok:#1b874c; --ok-soft:#e2f2e8; --bad:#c52e3a; --bad-soft:#fbe6e8; --merke:#ebf6ef;
+  --warn:#9a5b00; --warn-soft:#fff3dc; --grid:#c9d7de; --grid2:#e3ecf0;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161a; --surface:#16222a; --ink:#e5eef1; --muted:#9bb0b8; --line:#2a3a43;
+    --accent:#52b9c1; --accent-ink:#05191b; --accent-soft:#143037;
+    --plus:#ff6c77; --minus:#7aa2ff; --force:#ffa847;
+    --ok:#52cf8b; --ok-soft:#163224; --bad:#ff6c77; --bad-soft:#3a1c21; --merke:#14302a;
+    --warn:#ffc061; --warn-soft:#33270f; --grid:#2f434d; --grid2:#22323a; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+header.top{padding:18px 0 10px}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:30px;margin-top:2px}
+h2{font-size:24px;margin:4px 0 8px}
+h3{font-size:19px}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 10px;padding-left:22px}
+li{margin-bottom:4px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:15px;min-width:38px;text-align:center}
+nav.tabs a.done{border-color:var(--ok);color:var(--ok);font-weight:700}
+nav.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.page{padding-top:14px}
+.page[hidden]{display:none}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.auftrag{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;margin:0 0 12px}
+.merke{background:var(--merke);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 12px;border-radius:0 10px 10px 0;margin:8px 0 12px}
+.given{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.given b{font-variant-numeric:tabular-nums}
+.part{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.part.isdone{border-left-color:var(--ok)}
+.ph{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.pno{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:18px}
+.ph .pq{flex:1}
+.pill{font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.fields{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0}
+.inrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.inrow .pre{white-space:nowrap}
+input.num{font:inherit;font-size:17px;width:6.2em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input.num.m{width:4.2em}
+input.num.e{width:3.2em;font-size:15px;padding:3px 5px;position:relative;top:-9px}
+.ten{font-size:17px;white-space:nowrap}
+select{font:inherit;font-size:16px;padding:5px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input.ok,select.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.bad,select.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unit{color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:inherit;font-size:16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hints{margin:10px 0 0;padding-left:22px}
+.hints:empty{display:none}
+.hints li{font-size:16px}
+.hints li::marker{color:var(--accent);font-weight:700}
+.fb{margin-top:8px;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok);font-weight:700}
+.fb.bad{color:var(--bad)}
+.fb.warn{color:var(--warn)}
+details.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.step summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.step summary::-webkit-details-marker{display:none}
+details.step summary::before{content:"▸";color:var(--accent);font-weight:700}
+details.step[open] summary::before{content:"▾"}
+details.step .sb{padding:0 14px 12px}
+.calc{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.err{color:var(--bad);font-size:16px}
+.err b{color:var(--bad)}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog > div{height:100%;background:var(--ok);width:0}
+.progtxt{font-size:13px;color:var(--muted)}
+.list{display:grid;gap:8px;margin:8px 0 14px}
+.li{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.li .n{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:18px;min-width:2em}
+.li .t{flex:1}
+.li .s{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.li .s.ok{color:var(--ok)}
+table.plan{border-collapse:collapse;width:100%;font-size:15px}
+table.plan td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.plan td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+.draw{display:block;width:100%;height:auto}
+.dg1{stroke:var(--grid);stroke-width:1}
+.dg2{stroke:var(--grid);stroke-width:1}
+.dax{stroke:var(--ink);stroke-width:1.8;fill:none}
+.dtk{font:12px var(--f-body);fill:var(--muted)}
+.dlab{font:700 13px var(--f-body);fill:var(--ink)}
+.dl1{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.dl2{stroke:var(--force);stroke-width:3;stroke-linecap:round}
+.dp1{fill:var(--accent)} .dp2{fill:var(--force)}
+.dn1{font:700 15px var(--f-body);fill:var(--accent)}
+.dn2{font:700 15px var(--f-body);fill:var(--force)}
+.dhelp{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 2px;cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--ok);flex:0 0 auto}
+.hidden{display:none}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+sup{line-height:0}
+</style>
+<style>
+/* Ergänzungen für die Projektfassung */
+details.help{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.help > summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.help > summary::-webkit-details-marker{display:none}
+details.help > summary::before{content:"?";flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+details.help .hb{padding:0 14px 12px}
+details.lvl{border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;margin:8px 0;padding:0}
+details.lvl > summary{cursor:pointer;padding:8px 10px;font-size:15px;color:var(--accent);font-weight:700;list-style:none}
+details.lvl > summary::-webkit-details-marker{display:none}
+details.lvl > div{padding:0 10px 10px}
+.req{counter-reset:r;list-style:none;padding:0;margin:0 0 10px}
+.req li{counter-increment:r;position:relative;padding:8px 10px 8px 40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:6px}
+.req li::before{content:counter(r);position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ext li{margin-bottom:6px}
+.big{font-family:var(--f-display);font-size:22px;line-height:1.2;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Distanztag · FOEB · Projekt „Energie intelligent nutzen“ · Fachbeitrag Physik</div>
+  <h1>Lohnt sich neues Licht?</h1>
+</header>
+<nav class="tabs" aria-label="Bereiche">
+  <a href="#auftrag" data-nav="auftrag">Auftrag</a>
+  <a href="#infos" data-nav="infos">Infos</a>
+  <a href="#hilfen" data-nav="hilfen">Hilfen</a>
+  <a href="#kontrolle" data-nav="kontrolle">Selbstkontrolle</a>
+  <a href="#abgabe" data-nav="abgabe">Abgabe</a>
+</nav>
+
+<!-- AUFTRAG -->
+<section class="page" id="p-auftrag">
+  <div class="given"><b>Die Situation:</b> Die Schulleitung überlegt, die Beleuchtung eines Klassenraums umzurüsten. Sie bittet Ihr Projektteam um eine physikalisch begründete Einschätzung für das Konzeptblatt.</div>
+  <div class="box">
+    <p class="big">Ihr Auftrag</p>
+    <p>Erstellen Sie den <b>Physik-Beitrag</b> für Ihr Konzeptblatt: Vergleichen Sie die beiden Beleuchtungsvarianten physikalisch und beurteilen Sie, was Ihr Ergebnis für die Entscheidung der Schulleitung bedeutet.</p>
+    <p style="margin:0">Wie Sie vorgehen und wie Sie Ihr Ergebnis darstellen (Text, Tabelle, Diagramm …), entscheiden Sie selbst.</p>
+  </div>
+  <div class="given"><b>Modellwerte</b> (keine Daten des Standorts Kothen)<br>Variante A: 12 Leuchten à 36 W<br>Variante B: 12 Leuchten à 18 W<br>Nutzung: 5 h pro Tag an 180 Tagen im Jahr</div>
+  <h2>Das muss Ihr Beitrag enthalten</h2>
+  <ol class="req">
+    <li>Die <b>Leistung</b> der Beleuchtung beider Varianten.</li>
+    <li>Die <b>Energie pro Jahr</b> beider Varianten in kWh.</li>
+    <li>Die <b>Einsparung</b> von Variante B, absolut und in Prozent.</li>
+    <li>Eine <b>Erklärung</b> der Größen Leistung und Energie in eigenen Worten.</li>
+    <li>Eine <b>Beurteilung</b>: Was bedeutet das Ergebnis für die Schule? Welche Modellannahmen stecken darin, wo sind die Grenzen der Rechnung?</li>
+    <li>Nachvollziehbare <b>Rechenwege mit Einheiten</b>. Alle Modellwerte sind als solche gekennzeichnet.</li>
+  </ol>
+  <h2>Wer mehr will: Erweiterungen zur Wahl</h2>
+  <ul class="ext">
+    <li><b>Nutzung verändern:</b> Was ändert sich, wenn eine Lichtsteuerung (siehe Informatik) die Einschaltdauer um 20 % senkt?</li>
+    <li><b>Darstellung:</b> Stellen Sie die Jahresenergie beider Varianten in einem Diagramm dar.</li>
+    <li><b>Verbindung zum Unterricht:</b> Zeigen Sie für Variante A, dass W = q · U zum gleichen Ergebnis führt wie W = P · t (Netzspannung 230 V, Ergebnis in Joule).</li>
+    <li><b>Eigene Idee</b>, die zur Leitfrage passt.</li>
+  </ul>
+  <div class="auftrag"><b>Hilfe gibt es hier in der App:</b> Unter <a href="#infos">Infos</a> stehen Grundlagen und Formeln, unter <a href="#hilfen">Hilfen</a> Denkanstöße in zwei Stufen. Unter <a href="#kontrolle">Selbstkontrolle</a> können Sie Ihre Ergebnisse prüfen. Alles ist freiwillig: Nutzen Sie nur, was Sie brauchen.</div>
+  <div class="box"><h3>Zeitrahmen (90 Minuten, Vorschlag)</h3>
+   <table class="plan">
+    <tr><td>ca. 60 min</td><td>Allein arbeiten: rechnen, erklären, beurteilen</td></tr>
+    <tr><td>ca. 20 min</td><td>Abgleich in der Projektgruppe, gemeinsamer Physik-Teil im Konzeptblatt</td></tr>
+    <tr><td>ca. 10 min</td><td>Eigenen Beitrag hochladen</td></tr>
+   </table></div>
+  <div class="navrow" style="justify-content:flex-end"><a class="btn" href="#infos">Weiter: Infos</a></div>
+</section>
+
+<!-- INFOS -->
+<section class="page" id="p-infos" hidden>
+  <h2>Infos</h2>
+  <div class="box"><h3>Leistung P</h3>
+   <p>Die Leistung gibt an, <b>wie schnell</b> ein Gerät Energie umsetzt, also wie viel Energie pro Zeit. Einheit: Watt (W), 1 kW = 1000 W.</p>
+   <p style="margin:0">Sind mehrere Geräte gleichzeitig eingeschaltet, addieren sich ihre Leistungen.</p></div>
+  <div class="box"><h3>Energie W</h3>
+   <p>Die Energie gibt an, <b>wie viel</b> Energie insgesamt umgesetzt wird. Sie hängt von der Leistung und von der Zeit ab:</p>
+   <div class="calc"><b>W = P · t</b></div>
+   <p style="margin:0">Setzt man P in W und t in h ein, erhält man die Energie in Wattstunden (Wh).</p></div>
+  <div class="box"><h3>Einheiten der Energie</h3>
+   <table class="plan">
+    <tr><td>1 kWh</td><td>= 1000 Wh</td></tr>
+    <tr><td>1 Wh</td><td>= 3600 J (1 W für 3600 s)</td></tr>
+    <tr><td>1 kWh</td><td>= 3,6·10<sup>6</sup> J</td></tr>
+   </table>
+   <p style="margin:6px 0 0">Auf der Stromrechnung steht die Energie in kWh. Bezahlt wird die Energie, nicht die Leistung.</p></div>
+  <div class="box"><h3>Elektrische Größen (für die Erweiterung)</h3>
+   <p>P = U · I &nbsp;·&nbsp; q = I · t (t in s, Ergebnis in C = A · s) &nbsp;·&nbsp; W = q · U (Ergebnis in J = C · V)</p></div>
+  <div class="warnbox"><b>Typische Fehler:</b> kW und kWh verwechseln · nur eine Leuchte statt aller rechnen · Wh nicht in kWh umrechnen · „W pro Stunde“ schreiben (das gibt es nicht als Energie).</div>
+  <div class="box"><h3>Gute wissenschaftliche Praxis</h3>
+   <ul><li>Kennzeichnen Sie Modellwerte, zum Beispiel: „Annahme: 5 h täglich an 180 Tagen“.</li>
+   <li>Schreiben Sie Rechenwege so, dass jemand anderes sie nachrechnen kann.</li>
+   <li>Wenn Sie ein KI-Werkzeug benutzt haben, geben Sie das an.</li></ul></div>
+  <div class="navrow"><a class="btn ghost" href="#auftrag">Zurück</a><a class="btn" href="#hilfen">Weiter: Hilfen</a></div>
+</section>
+
+<!-- HILFEN -->
+<section class="page" id="p-hilfen" hidden>
+  <h2>Hilfen</h2>
+  <div class="auftrag">Öffnen Sie nur die Frage, bei der Sie nicht weiterkommen. Versuchen Sie es zuerst mit Stufe 1.</div>
+  <div id="helps"></div>
+  <div class="navrow"><a class="btn ghost" href="#infos">Zurück</a><a class="btn" href="#kontrolle">Weiter: Selbstkontrolle</a></div>
+</section>
+
+<!-- SELBSTKONTROLLE -->
+<section class="page" id="p-kontrolle" hidden>
+  <h2>Selbstkontrolle</h2>
+  <div class="auftrag">Geben Sie hier Ihre Ergebnisse ein, wenn Sie sie überprüfen wollen. Reihenfolge und Auswahl sind frei. Die App sagt nur, ob ein Ergebnis stimmt, und weist auf typische Fehler hin.</div>
+  <div id="checks"></div>
+  <div class="navrow"><a class="btn ghost" href="#hilfen">Zurück</a><a class="btn" href="#abgabe">Weiter: Abgabe</a></div>
+</section>
+
+<!-- ABGABE -->
+<section class="page" id="p-abgabe" hidden>
+  <h2>Abgabe</h2>
+  <div class="box"><h3>Checkliste für Ihren Beitrag</h3>
+   <label class="chk"><input type="checkbox" data-chk="0"><span>Leistung beider Varianten</span></label>
+   <label class="chk"><input type="checkbox" data-chk="1"><span>Jahresenergie beider Varianten in kWh</span></label>
+   <label class="chk"><input type="checkbox" data-chk="2"><span>Einsparung absolut und in Prozent</span></label>
+   <label class="chk"><input type="checkbox" data-chk="3"><span>Leistung und Energie in eigenen Worten erklärt</span></label>
+   <label class="chk"><input type="checkbox" data-chk="4"><span>Beurteilung mit Modellannahmen und mindestens einer Grenze der Rechnung</span></label>
+   <label class="chk"><input type="checkbox" data-chk="5"><span>Rechenwege mit Einheiten, Modellwerte gekennzeichnet, KI-Nutzung angegeben (falls genutzt)</span></label>
+  </div>
+  <div class="box"><h3>So geben Sie ab</h3>
+   <ol><li>Gleichen Sie Ihre Ergebnisse mit Ihrer Projektgruppe ab. Klären Sie Unterschiede.</li>
+   <li>Tragen Sie den gemeinsamen Physik-Teil ins Konzeptblatt ein.</li>
+   <li>Laden Sie Ihren <b>eigenen</b> Beitrag (Foto oder Datei) in der iServ-Aufgabe hoch. Bewertet wird Ihr eigener Beitrag.</li></ol></div>
+  <div class="navrow"><a class="btn ghost" href="#kontrolle">Zurück</a><a class="btn ghost" href="#auftrag">Zum Auftrag</a></div>
+</section>
+
+<footer>Physik FOEB · Distanztag · Alle Zahlen sind Modellwerte. Diese Seite speichert keine Namen; Eingaben bleiben nur auf diesem Gerät.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const KEY='foeb-physik-distanztag-energie-v2';
+let S={done:{},val:{},chk:{}};
+try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&typeof o==='object') S=Object.assign(S,o);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function parseNum(s){ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',', '.');
+  if(s==='') return NaN; if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN; return parseFloat(s); }
+const UNITS=['W','kW','h','Wh','kWh','J','%'];
+
+/* ---------- Hilfen: zwei Stufen, keine Ergebnisse ---------- */
+const HELP=[
+ {q:'Wie groß ist die Leistung der ganzen Beleuchtung?',
+  s1:'Denken Sie an alle Leuchten im Raum, die gleichzeitig eingeschaltet sind.',
+  s2:'Gesamtleistung = Anzahl der Leuchten · Leistung einer Leuchte. Rechnen Sie das für beide Varianten.'},
+ {q:'Wie lange ist das Licht im Jahr eingeschaltet?',
+  s1:'Im Auftrag stehen die Stunden pro Tag und die Zahl der Tage.',
+  s2:'Betriebsdauer pro Jahr = Stunden pro Tag · Anzahl der Tage. Ergebnis in Stunden.'},
+ {q:'Wie komme ich von der Leistung zur Energie?',
+  s1:'Energie hängt von zwei Dingen ab: wie schnell umgesetzt wird und wie lange.',
+  s2:'W = P · t. Mit P in W und t in h erhalten Sie Wh. Für kWh teilen Sie durch 1000.'},
+ {q:'Wie gebe ich die Einsparung an?',
+  s1:'„Absolut“ heißt: wie viele kWh weniger. „In Prozent“ heißt: welcher Anteil von Variante A.',
+  s2:'Absolut: Energie A minus Energie B. In Prozent: Einsparung geteilt durch Energie A, mal 100 %.'},
+ {q:'Was gehört in die Erklärung von Leistung und Energie?',
+  s1:'Überlegen Sie: Worin unterscheiden sich eine 36-W- und eine 18-W-Leuchte? Und wofür bezahlt die Schule beim Stromanbieter?',
+  s2:'Satzbausteine: „Die Leistung gibt an, …“ · „Die Energie hängt von … und von … ab.“ · „Bezahlt wird …, weil …“'},
+ {q:'Wie beurteile ich mein Ergebnis?',
+  s1:'Ihre Rechnung beruht auf Annahmen. Welche sind das? Was wurde gar nicht berücksichtigt?',
+  s2:'Leitfragen: Sind beide Varianten gleich hell? Brennt das Licht wirklich genau 5 h an 180 Tagen? Brennen immer alle Leuchten? Was würde eine Lichtsteuerung ändern? Was kosten Herstellung und Entsorgung neuer Leuchten (Energie, Material)? Welche Variante würden Sie empfehlen, und unter welcher Bedingung?'},
+ {q:'Wie stelle ich das Ergebnis übersichtlich dar?',
+  s1:'Die Schulleitung soll Ihr Ergebnis schnell erfassen können.',
+  s2:'Eine Tabelle mit den Zeilen Variante A und B und den Spalten Leistung, Betriebsdauer, Energie pro Jahr ist übersichtlich. Darunter: Rechenwege, dann Erklärung und Beurteilung.'},
+ {q:'Erweiterung: Wie zeige ich, dass W = q · U passt?',
+  s1:'Sie brauchen die Stromstärke, die Ladung und die Spannung. Die Zeit muss in Sekunden angegeben werden.',
+  s2:'I aus P = U · I, dann q = I · t mit t in s, dann W = q · U. Vergleichen Sie mit Ihrer Energie in kWh, umgerechnet in J.'}
+];
+$('#helps').innerHTML=HELP.map((h,i)=>`<details class="help"><summary>${h.q}</summary><div class="hb">
+  <details class="lvl"><summary>Stufe 1: Denkanstoß</summary><div>${h.s1}</div></details>
+  <details class="lvl"><summary>Stufe 2: Vorgehen</summary><div>${h.s2}</div></details></div></details>`).join('');
+
+/* ---------- Selbstkontrolle: nur richtig/falsch + typische Fehler ---------- */
+const C=[
+ {id:'k1',pair:true,q:'Leistung Variante A',inputs:[{k:'num',ans:432,pre:'P<sub>A</sub> ='},{k:'unit',ans:'W'}]},
+ {id:'k2',pair:true,q:'Leistung Variante B',inputs:[{k:'num',ans:216,pre:'P<sub>B</sub> ='},{k:'unit',ans:'W'}]},
+ {id:'k3',q:'Betriebsdauer pro Jahr',inputs:[{k:'num',ans:900,pre:'t ='},{k:'unit',ans:'h'}]},
+ {id:'k4',pair:true,q:'Energie pro Jahr, Variante A',inputs:[{k:'num',ans:388.8,pre:'W<sub>A</sub> ='},{k:'unit',ans:'kWh'}],k1000:true},
+ {id:'k5',pair:true,q:'Energie pro Jahr, Variante B',inputs:[{k:'num',ans:194.4,pre:'W<sub>B</sub> ='},{k:'unit',ans:'kWh'}],k1000:true},
+ {id:'k6',q:'Einsparung pro Jahr',inputs:[{k:'num',ans:194.4,pre:'ΔW ='},{k:'unit',ans:'kWh'}],k1000:true},
+ {id:'k7',q:'Einsparung in Prozent von Variante A',inputs:[{k:'num',ans:50,pre:''},{k:'unit',ans:'%'}]},
+ {id:'k8',q:'Erweiterung: Energie von Variante A in Joule',inputs:[{k:'sci',ans:1.39968e9,pre:'W<sub>A</sub> ='},{k:'unit',ans:'J'}],tol:0.012,opt:true}
+];
+function esc(s){ return s==null?'':String(s).replace(/"/g,'&quot;'); }
+function inputHTML(p,inp,j){
+  const id=`${p.id}-${j}`, v=S.val[id]||{}; const pre=inp.pre?`<span class="pre">${inp.pre}</span>`:'';
+  if(inp.k==='num') return `<span class="inrow">${pre}<input class="num" inputmode="decimal" autocomplete="off" data-in="${id}" data-f="n" value="${esc(v.n)}" aria-label="Zahl"></span>`;
+  if(inp.k==='sci') return `<span class="inrow">${pre}<input class="num m" inputmode="decimal" autocomplete="off" data-in="${id}" data-f="m" value="${esc(v.m)}" aria-label="Zahl vor der Zehnerpotenz"><span class="ten">·&nbsp;10</span><input class="num e" autocomplete="off" data-in="${id}" data-f="e" value="${esc(v.e)}" aria-label="Hochzahl"></span>`;
+  if(inp.k==='unit') return `<span class="inrow"><select data-in="${id}" data-f="u" aria-label="Einheit"><option value="">Einheit</option>${UNITS.map(u=>`<option${v.u===u?' selected':''}>${u}</option>`).join('')}</select></span>`;
+  return '';
+}
+function readInput(id){ const o={}; $$(`[data-in="${id}"]`).forEach(el=>{ o[el.dataset.f]=el.value; }); return o; }
+function diag(val,ans,p){
+  const tol=p.tol||0.011;
+  if(!isFinite(val)) return {ok:false,msg:'Bitte eine Zahl eingeben (Komma ist erlaubt, keine Tausenderpunkte).',cls:'bad'};
+  if(Math.abs(val-ans)<=Math.abs(ans)*tol) return {ok:true};
+  const ratio=val/ans;
+  if(Math.abs(ratio-1/12)<0.001) return {ok:false,msg:'Sie haben vermutlich nur eine Leuchte gerechnet.',cls:'warn'};
+  if(Math.abs(ratio-1/180)<0.0001||Math.abs(ratio-1/5)<0.001) return {ok:false,msg:'Prüfen Sie, ob Sie Stunden pro Tag und Anzahl der Tage berücksichtigt haben.',cls:'warn'};
+  if(p.pair && (Math.abs(ratio-2)<0.01||Math.abs(ratio-0.5)<0.005)) return {ok:false,msg:'Das Ergebnis passt zur anderen Variante. Prüfen Sie die Zuordnung.',cls:'warn'};
+  const r=Math.log10(Math.abs(ratio)), k=Math.round(r);
+  if(k!==0 && Math.abs(r-k)<0.005 && ratio>0){
+    if(p.k1000 && Math.abs(k)===3) return {ok:false,msg:'Die Ziffern stimmen, aber der Faktor 1000 nicht. Haben Sie Wh und kWh verwechselt?',cls:'warn'};
+    return {ok:false,msg:`Die Ziffern stimmen, aber die Zehnerpotenz nicht (Faktor 10<sup>${k<0?'−'+(-k):k}</sup>).`,cls:'warn'};
+  }
+  return {ok:false,msg:'Das stimmt noch nicht. Unter „Hilfen“ finden Sie Denkanstöße.',cls:'bad'};
+}
+function checkPart(p){
+  let allOk=true,msg='',cls='bad';
+  p.inputs.forEach((inp,j)=>{
+    const id=`${p.id}-${j}`, v=readInput(id); S.val[id]=v; const els=$$(`[data-in="${id}"]`); els.forEach(el=>el.classList.remove('ok','bad'));
+    let d;
+    if(inp.k==='num') d=diag(parseNum(v.n),inp.ans,p);
+    else if(inp.k==='sci'){ const m=parseNum(v.m),e=parseNum(v.e); d=(!isFinite(m)||!isFinite(e)||Math.round(e)!==e)?{ok:false,msg:'Füllen Sie beide Felder aus: Zahl und Hochzahl.',cls:'bad'}:diag(m*Math.pow(10,e),inp.ans,p); }
+    else if(inp.k==='unit') d=(v.u===inp.ans)?{ok:true}:{ok:false,msg:v.u?'Die Einheit stimmt nicht.':'Wählen Sie noch die Einheit aus.',cls:'bad'};
+    els.forEach(el=>el.classList.add(d.ok?'ok':'bad'));
+    if(!d.ok&&allOk){msg=d.msg;cls=d.cls;} allOk=allOk&&d.ok;
+  });
+  const fb=$(`#fb-${p.id}`), box=$(`#part-${p.id}`);
+  if(allOk){ S.done[p.id]=true; fb.className='fb ok'; fb.innerHTML='Stimmt.'; box.classList.add('isdone'); }
+  else { delete S.done[p.id]; fb.className='fb '+cls; fb.innerHTML=msg; box.classList.remove('isdone'); }
+  save();
+}
+$('#checks').innerHTML=C.map(p=>`<div class="part${S.done[p.id]?' isdone':''}" id="part-${p.id}">
+  <div class="ph"><div class="pq"><b>${p.q}</b>${p.opt?' <span class="progtxt">(freiwillig)</span>':''}</div></div>
+  <div class="fields">${p.inputs.map((inp,j)=>inputHTML(p,inp,j)).join('')}<button type="button" class="btn ghost" data-check="${p.id}">Prüfen</button></div>
+  <div class="fb" id="fb-${p.id}"></div></div>`).join('');
+$$('[data-check]').forEach(b=>b.addEventListener('click',()=>{ const p=C.find(x=>x.id===b.dataset.check); checkPart(p); }));
+$$('[data-in]').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const p=C.find(x=>x.id===el.dataset.in.split('-')[0]); if(p) checkPart(p);} }));
+$$('[data-chk]').forEach(c=>{ c.checked=!!S.chk[c.dataset.chk]; c.addEventListener('change',()=>{ S.chk[c.dataset.chk]=c.checked; save(); }); });
+
+/* ---------- Navigation ---------- */
+const PAGES=['auftrag','infos','hilfen','kontrolle','abgabe'];
+function show(){ let h=(location.hash||'').slice(1); if(PAGES.indexOf(h)<0) h='auftrag';
+  PAGES.forEach(p=>{ $('#p-'+p).hidden=(p!==h); });
+  $$('nav.tabs a').forEach(a=>{ if(a.dataset.nav===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0,0); }
+window.addEventListener('hashchange',show); show();
+})();
+</script>
+</body>
+</html>
