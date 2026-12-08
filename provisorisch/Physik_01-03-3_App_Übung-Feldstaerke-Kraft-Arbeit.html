@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übung: Feldstärke, Kraft und Arbeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Gleicher Stil wie Physik_01-03-1. Eine Aufgabe pro Bildschirm, damit auf dem Handy wenig gescrollt werden muss. */
+:root{
+  --bg:#f2f5f6; --surface:#ffffff; --ink:#15232b; --muted:#56666f; --line:#d3dce0;
+  --accent:#0c6a72; --accent-ink:#ffffff; --accent-soft:#e0eff0;
+  --plus:#c52e3a; --minus:#2456c8; --force:#c96a00;
+  --ok:#1b874c; --ok-soft:#e2f2e8; --bad:#c52e3a; --bad-soft:#fbe6e8; --merke:#ebf6ef;
+  --warn:#9a5b00; --warn-soft:#fff3dc; --grid:#c9d7de; --grid2:#e3ecf0;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161a; --surface:#16222a; --ink:#e5eef1; --muted:#9bb0b8; --line:#2a3a43;
+    --accent:#52b9c1; --accent-ink:#05191b; --accent-soft:#143037;
+    --plus:#ff6c77; --minus:#7aa2ff; --force:#ffa847;
+    --ok:#52cf8b; --ok-soft:#163224; --bad:#ff6c77; --bad-soft:#3a1c21; --merke:#14302a;
+    --warn:#ffc061; --warn-soft:#33270f; --grid:#2f434d; --grid2:#22323a; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+header.top{padding:18px 0 10px}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:30px;margin-top:2px}
+h2{font-size:24px;margin:4px 0 8px}
+h3{font-size:19px}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 10px;padding-left:22px}
+li{margin-bottom:4px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:15px;min-width:38px;text-align:center}
+nav.tabs a.done{border-color:var(--ok);color:var(--ok);font-weight:700}
+nav.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.page{padding-top:14px}
+.page[hidden]{display:none}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.auftrag{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;margin:0 0 12px}
+.merke{background:var(--merke);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 12px;border-radius:0 10px 10px 0;margin:8px 0 12px}
+.given{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.given b{font-variant-numeric:tabular-nums}
+.part{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.part.isdone{border-left-color:var(--ok)}
+.ph{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.pno{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:18px}
+.ph .pq{flex:1}
+.pill{font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.fields{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0}
+.inrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.inrow .pre{white-space:nowrap}
+input.num{font:inherit;font-size:17px;width:6.2em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input.num.m{width:4.2em}
+input.num.e{width:3.2em;font-size:15px;padding:3px 5px;position:relative;top:-9px}
+.ten{font-size:17px;white-space:nowrap}
+select{font:inherit;font-size:16px;padding:5px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input.ok,select.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.bad,select.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unit{color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:inherit;font-size:16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hints{margin:10px 0 0;padding-left:22px}
+.hints:empty{display:none}
+.hints li{font-size:16px}
+.hints li::marker{color:var(--accent);font-weight:700}
+.fb{margin-top:8px;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok);font-weight:700}
+.fb.bad{color:var(--bad)}
+.fb.warn{color:var(--warn)}
+details.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.step summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.step summary::-webkit-details-marker{display:none}
+details.step summary::before{content:"▸";color:var(--accent);font-weight:700}
+details.step[open] summary::before{content:"▾"}
+details.step .sb{padding:0 14px 12px}
+.calc{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.err{color:var(--bad);font-size:16px}
+.err b{color:var(--bad)}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog > div{height:100%;background:var(--ok);width:0}
+.progtxt{font-size:13px;color:var(--muted)}
+.list{display:grid;gap:8px;margin:8px 0 14px}
+.li{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.li .n{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:18px;min-width:2em}
+.li .t{flex:1}
+.li .s{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.li .s.ok{color:var(--ok)}
+table.plan{border-collapse:collapse;width:100%;font-size:15px}
+table.plan td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.plan td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.draw{display:block;width:100%;height:auto}
+.dg1{stroke:var(--grid);stroke-width:1}
+.dg2{stroke:var(--grid);stroke-width:1}
+.dax{stroke:var(--ink);stroke-width:1.8;fill:none}
+.dtk{font:12px var(--f-body);fill:var(--muted)}
+.dlab{font:700 13px var(--f-body);fill:var(--ink)}
+.dl1{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.dl2{stroke:var(--force);stroke-width:3;stroke-linecap:round}
+.dp1{fill:var(--accent)} .dp2{fill:var(--force)}
+.dn1{font:700 15px var(--f-body);fill:var(--accent)}
+.dn2{font:700 15px var(--f-body);fill:var(--force)}
+.dhelp{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 2px;cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--ok);flex:0 0 auto}
+.hidden{display:none}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+sup{line-height:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Physik FOEB · Elektrisches Feld · Einheit 03 · Übungsstunde</div>
+  <h1>Übung: Feldstärke, Kraft und Arbeit</h1>
+  <div class="prog" aria-hidden="true"><div id="progbar"></div></div>
+  <div class="progtxt" id="progtxt"></div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Seiten"></nav>
+<main id="pages"></main>
+<footer>Physik FOEB · Thema 01 Elektrisches Feld · Einheit 03 · Übung zu Arbeitsblatt Physik_01-03-4. Dein Stand wird nur auf diesem Gerät gespeichert.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   Speicher
+   ============================================================ */
+const KEY='foeb-physik-01-03-3-v1';
+let S={done:{},val:{},seed:0,drawn:false,chk:{}};
+try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&typeof o==='object') S=Object.assign(S,o);}}catch(e){}
+if(!S.seed) S.seed=1+Math.floor(Math.random()*1e6);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(v,d=4)=>Number(v).toLocaleString('de-DE',{maximumFractionDigits:d});
+function sciParts(x){ if(x===0) return {m:0,e:0}; let e=Math.floor(Math.log10(Math.abs(x))+1e-9); let m=x/Math.pow(10,e); m=Math.round(m*1000)/1000; if(Math.abs(m)>=10){m/=10;e++;} return {m,e}; }
+function sciHTML(x,unit){ const p=sciParts(x); return `${fmt(p.m,3)}·10<sup>${p.e<0?'−'+(-p.e):p.e}</sup>${unit?'&nbsp;'+unit:''}`; }
+function parseNum(s){
+  if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',', '.');
+  if(s==='') return NaN; if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN; return parseFloat(s);
+}
+
+/* ============================================================
+   Aufgaben (feste Werte, identisch mit dem Arbeitsblatt 01-03-4)
+   Eingabetypen: num (Zahl), sci (Zahl·10^x), exp (nur Hochzahl), unit (Einheit wählen), mc (Ankreuzen)
+   ============================================================ */
+const UNITS=['V','m','V/m','N','J','C'];
+const T=[
+{id:'1',title:'Zehnerpotenzen',afb:'I',
+ intro:'Zehnerpotenzen sind das Werkzeug für Kraft und Arbeit. Rechne im Heft und gib das Ergebnis hier ein.',
+ parts:[
+  {id:'1a',q:'0,0001 J als Zehnerpotenz:',inputs:[{k:'exp',mant:'1',ans:-4,post:'J'}],
+   hints:['Zähle, um wie viele Stellen du das Komma nach rechts schieben musst, bis vor dem Komma eine 1 steht.']},
+  {id:'1b',q:'0,002 N als Zehnerpotenz:',inputs:[{k:'sci',ans:2e-3,post:'N'}],
+   hints:['Vor das Komma kommt die erste Ziffer, die nicht 0 ist: also 2.']},
+  {id:'1c',q:'5·10<sup>−5</sup> C als Kommazahl:',inputs:[{k:'num',ans:5e-5,post:'C'}],
+   hints:['Hochzahl −5 heißt: Komma 5 Stellen nach links schieben.']},
+  {id:'1d',q:'1,5·10<sup>−2</sup> N als Kommazahl:',inputs:[{k:'num',ans:0.015,post:'N'}],
+   hints:['Hochzahl −2: Komma 2 Stellen nach links.']}
+ ]},
+{id:'2',title:'In Grundeinheiten umrechnen',afb:'I',
+ intro:'Vor jeder Rechnung: alle Werte in Grundeinheiten (m, V, C) umrechnen.',
+ parts:[
+  {id:'2a',q:'4 mm =',inputs:[{k:'num',ans:0.004,post:'m'}],
+   hints:['1 m = 1000 mm. Also durch 1000 teilen.']},
+  {id:'2b',q:'3 cm =',inputs:[{k:'num',ans:0.03,post:'m'}],
+   hints:['1 m = 100 cm. Also durch 100 teilen.']},
+  {id:'2c',q:'27,5 kV =',inputs:[{k:'num',ans:27500,post:'V'}],
+   hints:['k (kilo) heißt 1000. Also mal 1000.']},
+  {id:'2d',q:'50 µC =',inputs:[{k:'sci',ans:5e-5,post:'C'}],
+   hints:['µ (mikro) heißt 10<sup>−6</sup>. Also 50 µC = 50·10<sup>−6</sup> C.']}
+ ]},
+{id:'3',title:'Richtung im Feld',afb:'I',
+ intro:'Wiederholung aus der letzten Stunde. Bei der Korrektur haben einige hier „bergauf“ angekreuzt.',
+ parts:[
+  {id:'3a',q:'Die Feldlinien im Plattenkondensator zeigen von der + Platte zur − Platte. Im Potenzialgebirge zeigen sie …',
+   inputs:[{k:'mc',opts:['bergauf, vom niedrigen zum hohen Potenzial','bergab, vom hohen zum niedrigen Potenzial','waagerecht, entlang der Äquipotenziallinien'],ans:1}],
+   hints:['Wo ist das Potenzial am höchsten: an der + Platte oder an der − Platte?']},
+  {id:'3b',q:'Eine positive Ladung wird zwischen den Platten losgelassen. Sie bewegt sich …',
+   inputs:[{k:'mc',opts:['zur + Platte, gegen die Feldrichtung','zur − Platte, in Feldrichtung','gar nicht, weil das Feld überall gleich ist'],ans:1}],
+   hints:['Gleiche Ladungen stoßen sich ab, ungleiche ziehen sich an.']}
+ ]},
+{id:'4',title:'Feldstärke berechnen',afb:'II',
+ given:'Ein Plattenkondensator hat die Spannung <b>U = 200 V</b> und den Plattenabstand <b>d = 4 cm</b>.',
+ intro:'Schreibe ins Heft: Gegeben, Gesucht, Formel, Rechnung, Ergebnis mit Einheit.',
+ parts:[
+  {id:'4a',q:'Rechne d in Meter um: d =',inputs:[{k:'num',ans:0.04,post:'m'}],
+   hints:['1 m = 100 cm.']},
+  {id:'4b',q:'Berechne E = U / d:',inputs:[{k:'num',ans:5000,pre:'E ='},{k:'unit',ans:'V/m'}],cm:true,
+   hints:['Setze ein: E = 200 V / 0,04 m.']}
+ ]},
+{id:'5',title:'Formel umstellen',afb:'II',
+ given:'In einem Plattenkondensator ist <b>E = 2500 V/m</b>. Der Plattenabstand ist <b>d = 2 cm</b>. Gesucht ist die Spannung U.',
+ intro:'Hier ist nicht E gesucht, sondern U. Du musst die Formel umstellen.',
+ parts:[
+  {id:'5a',q:'Welche Formel brauchst du?',inputs:[{k:'mc',opts:['U = E / d','U = E · d','U = d / E'],ans:1}],
+   hints:['E = U / d. Multipliziere beide Seiten mit d.']},
+  {id:'5b',q:'Berechne U:',inputs:[{k:'num',ans:50,pre:'U ='},{k:'unit',ans:'V'}],cm:true,
+   hints:['Zuerst d in m: 2 cm = 0,02 m.']}
+ ]},
+{id:'6',title:'Diagramm im Heft zeichnen',afb:'II–III',draw:true,
+ given:'<b>Kondensator 1:</b> U = 60 V, d = 3 cm<br><b>Kondensator 2:</b> U = 120 V, d = 8 cm',
+ intro:'Zeichne beide φ(s)-Geraden in <b>ein</b> Diagramm in dein Heft. Lineal und Bleistift bereitlegen.',
+ parts:[
+  {id:'6b',q:'Welcher Kondensator hat die größere Feldstärke?',
+   inputs:[{k:'mc',opts:['Kondensator 1, seine Gerade ist steiler','Kondensator 2, seine Gerade endet höher','Beide gleich, weil beide bei 0 beginnen'],ans:0}],
+   hints:['Die Feldstärke entspricht der Steigung, nicht der Höhe.']},
+  {id:'6c',q:'Berechne zur Kontrolle beide Feldstärken:',inputs:[{k:'num',ans:2000,pre:'E<sub>1</sub> =',post:'V/m'},{k:'num',ans:1500,pre:'E<sub>2</sub> =',post:'V/m'}],cm:true,
+   hints:['d in Meter umrechnen: 3 cm = 0,03 m und 8 cm = 0,08 m.']}
+ ]},
+{id:'7',title:'Kraft auf eine Ladung',afb:'II',
+ given:'Im Kondensator aus Aufgabe 4 ist <b>E = 5000 V/m</b>. Eine Ladung <b>q = 3 µC</b> befindet sich zwischen den Platten.',
+ intro:'Formel: F = q · E. Rechne q zuerst in Coulomb um.',
+ parts:[
+  {id:'7a',q:'q in Coulomb:',inputs:[{k:'sci',ans:3e-6,pre:'q =',post:'C'}],
+   hints:['µ heißt 10<sup>−6</sup>.']},
+  {id:'7b',q:'Berechne F = q · E:',inputs:[{k:'sci',ans:1.5e-2,pre:'F ='},{k:'unit',ans:'N'}],
+   hints:['Schreibe 5000 = 5·10<sup>3</sup>. Dann Zahlen und Zehnerpotenzen getrennt rechnen.']}
+ ]},
+{id:'8',title:'Arbeit über die Spannung',afb:'II',
+ given:'Eine Ladung <b>q = 2 µC</b> durchläuft die Spannung <b>U = 50 V</b>.',
+ intro:'Formel: W = q · U. Bei der Korrektur stand hier oft „= 1“ oder es fehlte das J.',
+ parts:[
+  {id:'8a',q:'Berechne W = q · U:',inputs:[{k:'sci',ans:1e-4,pre:'W ='},{k:'unit',ans:'J'}],
+   hints:['q = 2·10<sup>−6</sup> C. Rechne 2 · 50 und behalte die Zehnerpotenz.']},
+  {id:'8b',q:'Welche Schreibweise ist dasselbe wie dein Ergebnis?',inputs:[{k:'mc',opts:['1 J','0,0001 J','0,001 J'],ans:1}],
+   hints:['Das „1·“ vor der Zehnerpotenz darf man nicht allein stehen lassen.']}
+ ]},
+{id:'9',title:'Abschlussaufgabe: Arbeit im Plattenkondensator',afb:'II–III',
+ given:'In einem Plattenkondensator herrscht die Feldstärke <b>E = 27,5 kV/m</b>. Eine Ladung <b>q = 5·10<sup>−5</sup> C</b> wird <b>s = 4 mm</b> weit in Feldrichtung bewegt.',
+ intro:'Du berechnest die Arbeit auf zwei Wegen. Wenn beide dasselbe ergeben, hast du richtig gerechnet.',
+ parts:[
+  {id:'9a',q:'Grundeinheiten:',inputs:[{k:'num',ans:27500,pre:'E =',post:'V/m'},{k:'num',ans:0.004,pre:'s =',post:'m'}],
+   hints:['kV heißt mal 1000, mm heißt durch 1000.']},
+  {id:'9b',q:'Kraft F = q · E:',inputs:[{k:'num',ans:1.375,pre:'F ='},{k:'unit',ans:'N'}],
+   hints:['Im Taschenrechner: 5 [×10<sup>x</sup>] −5 × 27500.']},
+  {id:'9c',q:'Weg 1: Arbeit W = F · s:',inputs:[{k:'sci',ans:5.5e-3,pre:'W ='},{k:'unit',ans:'J'}],
+   hints:['Setze F aus b) und s in Meter ein.']},
+  {id:'9d',q:'Weg 2, Schritt 1: Spannung auf dem Weg U = E · s:',inputs:[{k:'num',ans:110,pre:'U ='},{k:'unit',ans:'V'}],
+   hints:['Wie in Aufgabe 5: U = E · d, hier ist der Weg s.']},
+  {id:'9e',q:'Weg 2, Schritt 2: Arbeit W = q · U:',inputs:[{k:'sci',ans:5.5e-3,pre:'W ='},{k:'unit',ans:'J'}],
+   hints:['q = 5·10<sup>−5</sup> C und U aus d).']}
+ ]}
+];
+
+/* ---------- Zusatzaufgaben mit Zufallswerten ---------- */
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function makeZ(){
+  const r=rng(S.seed), pick=a=>a[Math.floor(r()*a.length)];
+  const U1=pick([60,80,120,150,200,240]), d1=pick([2,3,4,5,6,8]), q1=pick([2,3,4,5]);
+  const E1=U1/(d1/100), F1=q1*1e-6*E1;
+  const q2=pick([2,4,5,8]), U2=pick([50,100,150,200,250]), W2=q2*1e-6*U2;
+  return [
+   {id:'Z1',title:'Zusatzaufgabe 1',afb:'II',z:true,
+    given:`Ein Plattenkondensator hat <b>U = ${U1} V</b> und <b>d = ${d1} cm</b>. Zwischen den Platten befindet sich eine Ladung <b>q = ${q1} µC</b>.`,
+    intro:'Diese Werte sind nur für dich ausgewürfelt.',
+    parts:[
+     {id:'Z1a',q:'Feldstärke E:',inputs:[{k:'num',ans:E1,pre:'E ='},{k:'unit',ans:'V/m'}],cm:true,
+      hints:['E = U / d, d vorher in m umrechnen.']},
+     {id:'Z1b',q:'Kraft F auf die Ladung:',inputs:[{k:'sci',ans:F1,pre:'F ='},{k:'unit',ans:'N'}],
+      hints:[`F = q · E mit q = ${q1}·10<sup>−6</sup> C.`]}
+    ]},
+   {id:'Z2',title:'Zusatzaufgabe 2',afb:'II',z:true,
+    given:`Eine Ladung <b>q = ${q2} µC</b> durchläuft die Spannung <b>U = ${U2} V</b>.`,
+    intro:'Auch diese Werte sind ausgewürfelt.',
+    parts:[
+     {id:'Z2a',q:'Arbeit W = q · U:',inputs:[{k:'sci',ans:W2,pre:'W ='},{k:'unit',ans:'J'}],
+      hints:[`q = ${q2}·10<sup>−6</sup> C. Rechne ${q2} · ${U2} und behalte die Zehnerpotenz.`]}
+    ]}
+  ];
+}
+let Z=makeZ();
+
+/* ============================================================
+   Prüfen
+   ============================================================ */
+function inputHTML(p,inp,j){
+  const id=`${p.id}-${j}`, v=S.val[id]||{};
+  const pre=inp.pre?`<span class="pre">${inp.pre}</span>`:'';
+  const post=inp.post?`<span class="unit">${inp.post}</span>`:'';
+  if(inp.k==='num') return `<span class="inrow">${pre}<input class="num" inputmode="decimal" autocomplete="off" data-in="${id}" data-f="n" value="${esc(v.n)}" aria-label="Zahl">${post}</span>`;
+  if(inp.k==='sci') return `<span class="inrow">${pre}<input class="num m" inputmode="decimal" autocomplete="off" data-in="${id}" data-f="m" value="${esc(v.m)}" aria-label="Zahl vor der Zehnerpotenz"><span class="ten">·&nbsp;10</span><input class="num e" autocomplete="off" data-in="${id}" data-f="e" value="${esc(v.e)}" aria-label="Hochzahl">${post}</span>`;
+  if(inp.k==='exp') return `<span class="inrow">${pre}<span class="ten">${inp.mant}&nbsp;·&nbsp;10</span><input class="num e" autocomplete="off" data-in="${id}" data-f="e" value="${esc(v.e)}" aria-label="Hochzahl">${post}</span>`;
+  if(inp.k==='unit') return `<span class="inrow"><select data-in="${id}" data-f="u" aria-label="Einheit"><option value="">Einheit</option>${UNITS.map(u=>`<option${v.u===u?' selected':''}>${u}</option>`).join('')}</select></span>`;
+  if(inp.k==='mc') return `<div class="opts" style="flex-basis:100%">${inp.opts.map((o,k)=>`<label class="opt"><input type="radio" name="${id}" value="${k}" data-in="${id}" data-f="c"${String(v.c)===String(k)?' checked':''}><span>${o}</span></label>`).join('')}</div>`;
+  return '';
+}
+function esc(s){ return s==null?'':String(s).replace(/"/g,'&quot;'); }
+function readInput(id){
+  const o={};
+  $$(`[data-in="${id}"]`).forEach(el=>{ const f=el.dataset.f; if(f==='c'){ if(el.checked) o.c=el.value; } else o[f]=el.value; });
+  return o;
+}
+function diag(val,ans,cm){
+  if(!isFinite(val)) return {ok:false,msg:'Bitte eine Zahl eingeben (Komma ist erlaubt).',cls:'bad'};
+  if(ans!==0 && Math.abs(val-ans)<=Math.abs(ans)*0.011) return {ok:true};
+  if(val===0) return {ok:false,msg:'Das Ergebnis ist nicht 0. Schau dir den Tipp an.',cls:'bad'};
+  const r=Math.log10(Math.abs(val/ans)), k=Math.round(r);
+  if(k!==0 && Math.abs(r-k)<0.005 && val*ans>0){
+    if(cm && Math.abs(k)===2) return {ok:false,msg:'Die Ziffern stimmen, aber das Ergebnis ist um den Faktor 100 falsch. Hast du cm in m umgerechnet?',cls:'warn'};
+    return {ok:false,msg:`Die Ziffern stimmen, aber die Zehnerpotenz nicht (Faktor 10<sup>${k<0?'−'+(-k):k}</sup>). Prüfe das Komma bzw. die Hochzahl.`,cls:'warn'};
+  }
+  return {ok:false,msg:'Das stimmt noch nicht. Prüfe deine Rechnung im Heft oder schau dir den Tipp an.',cls:'bad'};
+}
+function checkPart(p){
+  let allOk=true, msg='', cls='bad';
+  p.inputs.forEach((inp,j)=>{
+    const id=`${p.id}-${j}`, v=readInput(id); S.val[id]=v;
+    const els=$$(`[data-in="${id}"]`); els.forEach(el=>el.classList.remove('ok','bad'));
+    let ok=false, d=null;
+    if(inp.k==='num'){ d=diag(parseNum(v.n),inp.ans,p.cm); ok=d.ok; }
+    else if(inp.k==='sci'){
+      const m=parseNum(v.m), e=parseNum(v.e);
+      if(!isFinite(m)||!isFinite(e)||Math.round(e)!==e) d={ok:false,msg:'Fülle beide Felder aus: die Zahl vorne und die Hochzahl (ganze Zahl, z. B. −3).',cls:'bad'};
+      else d=diag(m*Math.pow(10,e),inp.ans,p.cm);
+      ok=d.ok;
+      if(ok && (Math.abs(m)>=10||Math.abs(m)<1)) d={ok:true,note:'Üblich ist aber, vor die Zehnerpotenz eine Zahl zwischen 1 und 10 zu schreiben.'};
+    }
+    else if(inp.k==='exp'){ const e=parseNum(v.e); ok=(e===inp.ans); d=ok?{ok:true}:{ok:false,msg:isFinite(e)?'Die Hochzahl stimmt nicht. Achte auf das Vorzeichen.':'Bitte die Hochzahl eingeben, z. B. −3.',cls:'bad'}; }
+    else if(inp.k==='unit'){ ok=(v.u===inp.ans); d=ok?{ok:true}:{ok:false,msg:v.u?'Die Einheit stimmt nicht. Überlege, was beim Einsetzen herauskommt.':'Wähle noch die Einheit aus.',cls:'bad'}; }
+    else if(inp.k==='mc'){ ok=(String(v.c)===String(inp.ans));
+      $$(`[data-in="${id}"]`).forEach(el=>{ const lab=el.closest('.opt'); lab.classList.remove('ok','bad'); if(el.checked) lab.classList.add(ok?'ok':'bad'); });
+      d=ok?{ok:true}:{ok:false,msg:v.c==null?'Wähle eine Antwort aus.':'Das ist nicht richtig. Lies den Tipp.',cls:'bad'}; }
+    if(inp.k!=='mc') els.forEach(el=>el.classList.add(ok?'ok':'bad'));
+    if(!ok && allOk){ msg=d.msg; cls=d.cls||'bad'; }
+    if(ok && d && d.note && allOk && !msg) msg=d.note;
+    allOk=allOk&&ok;
+  });
+  const fb=$(`#fb-${p.id}`), box=$(`#part-${p.id}`);
+  if(allOk){ S.done[p.id]=true; fb.className='fb ok'; fb.innerHTML='Richtig!'+(msg?` <span style="font-weight:400;color:var(--ink)">${msg}</span>`:'')+(p.id.startsWith('Z')?'':' Steht der Rechenweg im Heft?'); box.classList.add('isdone'); }
+  else { fb.className='fb '+cls; fb.innerHTML=msg; }
+  save(); renderNav(); updatePills();
+}
+
+/* ============================================================
+   Seiten
+   ============================================================ */
+function partHTML(p){
+  const done=!!S.done[p.id];
+  return `<div class="part${done?' isdone':''}" id="part-${p.id}">
+    <div class="ph"><span class="pno">${p.id}</span><div class="pq">${p.q}</div><span class="pill" id="pill-${p.id}">${done?'✓ erledigt':''}</span></div>
+    <div class="fields">${p.inputs.map((inp,j)=>inputHTML(p,inp,j)).join('')}</div>
+    <div class="actions"><button type="button" class="btn" data-check="${p.id}">Prüfen</button><button type="button" class="btn ghost" data-hint="${p.id}">Tipp</button></div>
+    <ol class="hints" id="hints-${p.id}"></ol>
+    <div class="fb" id="fb-${p.id}"></div>
+  </div>`;
+}
+function drawHTML(){
+  return `<div class="box">
+  <h3>So zeichnest du (Heft, Kästchenpapier)</h3>
+  <ol>
+   <li><b>Platz lassen:</b> Du brauchst etwa 20 Kästchen Breite und 15 Kästchen Höhe. Fang auf einer neuen Seite an, wenn es nicht mehr passt.</li>
+   <li><b>Achsen:</b> Setze einen Punkt etwa 2 Kästchen vom linken Rand und 2 Kästchen über dem unteren Ende deines Platzes. Das ist der Ursprung (0|0). Zeichne mit dem Lineal von dort die <b>s-Achse</b> 18 Kästchen nach rechts und die <b>φ-Achse</b> 13 Kästchen nach oben. Beide bekommen am Ende eine Pfeilspitze.</li>
+   <li><b>Beschriften:</b> Schreibe unter das rechte Ende der waagerechten Achse <b>„s in cm“</b> und neben die Spitze der senkrechten Achse <b>„φ in V“</b>.</li>
+   <li><b>Skala der s-Achse:</b> <b>2 Kästchen = 1 cm.</b> Mach bei jedem 2. Kästchen einen kleinen Strich und schreibe darunter 1, 2, 3 … bis 8.</li>
+   <li><b>Skala der φ-Achse:</b> <b>1 Kästchen = 10 V.</b> Mach bei jedem 2. Kästchen einen Strich und schreibe daneben 20, 40, 60 … bis 120.</li>
+   <li><b>Gerade 1</b> (U = 60 V, d = 3 cm): Sie beginnt an der − Platte bei (0|0). Sie endet an der + Platte, also bei <b>s = d = 3 cm</b> und <b>φ = U = 60 V</b>. Gehe vom Ursprung <b>6 Kästchen nach rechts</b> und <b>6 Kästchen nach oben</b> und mach dort ein Kreuz. Verbinde (0|0) und das Kreuz mit dem Lineal. Schreibe eine <b>1</b> an die Gerade.</li>
+   <li><b>Gerade 2</b> (U = 120 V, d = 8 cm): Endpunkt (8|120). Gehe <b>16 Kästchen nach rechts</b> und <b>12 Kästchen nach oben</b>, Kreuz, mit dem Lineal mit (0|0) verbinden, eine <b>2</b> daran schreiben.</li>
+  </ol>
+  <div class="warnbox"><b>Häufiger Fehler:</b> Die Gerade über den Endpunkt hinaus bis zum Rand verlängern. Hinter der + Platte gibt es kein Feld mehr. <b>Die Gerade endet immer bei (d | U).</b></div>
+  <div class="actions"><button type="button" class="btn" id="showdraw">Ich habe gezeichnet: Vergleichsbild zeigen</button></div>
+  <div id="drawcmp" class="${S.drawn?'':'hidden'}">
+   <p style="margin-top:12px"><b>So sollte dein Diagramm aussehen.</b> Vergleiche Punkt für Punkt und hake ab:</p>
+   <svg class="draw" viewBox="0 0 340 260" role="img" aria-label="Lösungsdiagramm mit zwei Geraden">${drawSVG()}</svg>
+   ${['Beide Achsen mit Lineal, mit Pfeilspitze und beschriftet („s in cm“, „φ in V“).','Skalen: 2 Kästchen = 1 cm und 1 Kästchen = 10 V.','Gerade 1 endet genau bei (3 | 60).','Gerade 2 endet genau bei (8 | 120).','Beide Geraden beginnen bei (0 | 0) und sind mit 1 und 2 beschriftet.'].map((t,k)=>`<label class="chk"><input type="checkbox" data-chk="${k}"${S.chk[k]?' checked':''}><span>${t}</span></label>`).join('')}
+   <p class="progtxt">Stimmt etwas nicht? Verbessere es im Heft. Diese Aufgabe besprechen wir am Ende gemeinsam.</p>
+  </div></div>`;
+}
+function drawSVG(){
+  const K=15, x0=36, y0=222; // 1 Kästchen = 15 px
+  const X=c=>x0+c*K, Y=c=>y0-c*K; let s='';
+  for(let i=-2;i<=19;i++) s+=`<line x1="${X(i)}" y1="${Y(-2)}" x2="${X(i)}" y2="${Y(14)}" class="dg1"/>`;
+  for(let j=-2;j<=14;j++) s+=`<line x1="${X(-2)}" y1="${Y(j)}" x2="${X(19)}" y2="${Y(j)}" class="dg1"/>`;
+  s+=`<path d="M${X(0)} ${Y(0)} H${X(18)} M${X(18)-7} ${Y(0)-4} L${X(18)} ${Y(0)} L${X(18)-7} ${Y(0)+4}" class="dax"/>`;
+  s+=`<path d="M${X(0)} ${Y(0)} V${Y(13)} M${X(0)-4} ${Y(13)+7} L${X(0)} ${Y(13)} L${X(0)+4} ${Y(13)+7}" class="dax"/>`;
+  for(let c=1;c<=8;c++) s+=`<line x1="${X(2*c)}" y1="${Y(0)-3}" x2="${X(2*c)}" y2="${Y(0)+3}" class="dax"/><text x="${X(2*c)}" y="${Y(0)+15}" text-anchor="middle" class="dtk">${c}</text>`;
+  for(let v=20;v<=120;v+=20) s+=`<line x1="${X(0)-3}" y1="${Y(v/10)}" x2="${X(0)+3}" y2="${Y(v/10)}" class="dax"/><text x="${X(0)-6}" y="${Y(v/10)}" dy="0.35em" text-anchor="end" class="dtk">${v}</text>`;
+  s+=`<text x="${X(0)-6}" y="${Y(0)+15}" text-anchor="end" class="dtk">0</text>`;
+  s+=`<text x="${X(18)}" y="${Y(0)+30}" text-anchor="end" class="dlab">s in cm</text><text x="${X(0)+8}" y="${Y(13)+4}" class="dlab">φ in V</text>`;
+  s+=`<line x1="${X(0)}" y1="${Y(6)}" x2="${X(6)}" y2="${Y(6)}" class="dhelp"/><line x1="${X(6)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(6)}" class="dhelp"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(12)}" x2="${X(16)}" y2="${Y(12)}" class="dhelp"/><line x1="${X(16)}" y1="${Y(0)}" x2="${X(16)}" y2="${Y(12)}" class="dhelp"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(6)}" class="dl1"/><circle cx="${X(6)}" cy="${Y(6)}" r="4.5" class="dp1"/><text x="${X(6)-7}" y="${Y(6)-9}" text-anchor="end" class="dn1">1 (3 | 60)</text>`;
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(16)}" y2="${Y(12)}" class="dl2"/><circle cx="${X(16)}" cy="${Y(12)}" r="4.5" class="dp2"/><text x="${X(16)-6}" y="${Y(12)-9}" text-anchor="end" class="dn2">2 (8 | 120)</text>`;
+  return s;
+}
+function taskPage(t,idx,all){
+  let prev=all[idx-1]?all[idx-1].key:'muster', next=all[idx+1]?all[idx+1].key:'ende';
+  if(t.key==='a9') next='ende';
+  if(t.key==='zusatz1') prev='ende';
+  const tag=t.z?'':(t.id==='9'?'<div class="progtxt" style="margin-bottom:6px">Für alle, die mit 1 bis 8 fertig sind.</div>':'<div class="progtxt" style="margin-bottom:6px">Pflichtaufgabe</div>');
+  return `<section class="page" id="p-${t.key}" hidden>
+   ${tag}<h2>${t.z?t.title:'Aufgabe '+t.id+' · '+t.title}</h2>
+   ${t.given?`<div class="given">${t.given}</div>`:''}
+   <div class="auftrag">${t.intro}</div>
+   ${t.draw?drawHTML():''}
+   ${t.parts.map(partHTML).join('')}
+   ${t.z?`<div class="actions" style="margin-bottom:12px"><button type="button" class="btn ghost" data-reroll="1">Neue Werte auswürfeln</button></div>`:''}
+   <div class="navrow"><a class="btn ghost" href="#${prev}">Zurück</a><a class="btn" href="#${next}">Weiter</a></div>
+  </section>`;
+}
+function startPage(){
+  return `<section class="page" id="p-start" hidden>
+  <div class="auftrag"><b>Übungsstunde:</b> Du rechnest <b>im Heft</b>. Die App nutzt du nur, um deine Ergebnisse zu prüfen. Du brauchst Heft, Stift, Lineal und Taschenrechner.</div>
+  <h2>So arbeitest du</h2>
+  <ol>
+   <li>Das <b>Musterbeispiel</b> von der Tafel steht schon in deinem Heft. Nimm es als Vorlage für jede Aufgabe.</li>
+   <li>Rechne jede Aufgabe <b>im Heft</b>: Gegeben, Gesucht, Formel, Rechnung, Ergebnis mit Einheit. Schreib die Aufgabennummer davor.</li>
+   <li>Gib dann nur das <b>Ergebnis</b> hier ein und tippe auf <b>Prüfen</b>. Bei einem Fehler hilft dir der Knopf <b>Tipp</b>.</li>
+   <li>Kommst du trotzdem nicht weiter? Frag deine Nachbarin oder deinen Nachbarn, dann deine Lehrkraft.</li>
+  </ol>
+  <div class="box"><h3>Was du heute schaffen sollst</h3>
+   <table class="plan">
+    <tr><td>Pflicht</td><td>Aufgaben 1 bis 8</td></tr>
+    <tr><td>Danach</td><td>Aufgabe 9 (Abschlussaufgabe)</td></tr>
+    <tr><td>Extra</td><td>Zusatzaufgaben Z1 und Z2</td></tr>
+   </table>
+   <p class="progtxt" style="margin-top:6px">Aufgabe 6 und Aufgabe 9 besprechen wir am Ende gemeinsam.</p></div>
+  <div class="list" id="overview"></div>
+  <div class="navrow" style="justify-content:flex-end"><a class="btn ghost" href="#muster">Musterbeispiel</a><a class="btn" href="#a1">Los geht’s: Aufgabe 1</a></div>
+  </section>`;
+}
+function musterPage(){
+  const st=(n,t,b)=>`<details class="step"><summary>Schritt ${n}: ${t}</summary><div class="sb">${b}</div></details>`;
+  return `<section class="page" id="p-muster" hidden>
+  <h2>Musterbeispiel</h2>
+  <div class="given">Ein Plattenkondensator hat die Spannung <b>U = 60 V</b> und den Plattenabstand <b>d = 3 cm</b>. Eine Ladung <b>q = 4 µC</b> fliegt von einer Platte zur anderen.<br>Berechne die Feldstärke E, die Kraft F auf die Ladung und die Arbeit W.</div>
+  <div class="auftrag">Dieses Beispiel haben wir an der Tafel gerechnet. Hier kannst du jeden Schritt noch einmal nachschlagen.</div>
+  ${st(1,'Gegeben und Gesucht, in Grundeinheiten',`<div class="calc">Gegeben: U = 60 V<br>d = 3 cm = <b>0,03 m</b><br>q = 4 µC = <b>4·10<sup>−6</sup> C</b><br>Gesucht: E, F, W</div><p class="err"><b>Häufiger Fehler:</b> d in cm einsetzen. Dann ist das Ergebnis 100-mal zu klein.</p><p>Merkhilfe: c (zenti) = 10<sup>−2</sup>, also durch 100 · m (milli) = 10<sup>−3</sup>, also durch 1000 · µ (mikro) = 10<sup>−6</sup> · k (kilo) = 10<sup>3</sup>, also mal 1000.</p>`)}
+  ${st(2,'Feldstärke E',`<div class="calc">E = U / d = 60 V / 0,03 m = <b>2000 V/m</b></div><p>Einheit: Volt geteilt durch Meter ergibt V/m.</p>`)}
+  ${st(3,'Kraft F',`<div class="calc">F = q · E = 4·10<sup>−6</sup> C · 2000 V/m<br>= 4·10<sup>−6</sup> · 2·10<sup>3</sup> N<br>= 8·10<sup>−3</sup> N</div><p>Zahlen und Zehnerpotenzen getrennt rechnen: 4 · 2 = 8 und 10<sup>−6</sup> · 10<sup>3</sup> = 10<sup>−6+3</sup> = 10<sup>−3</sup>.</p><p>Einheit: C · V/m = N.</p><p class="err"><b>Häufiger Fehler:</b> Die Zehnerpotenz weglassen und „F = 8 N“ schreiben.</p>`)}
+  ${st(4,'Arbeit W',`<div class="calc">W = q · U = 4·10<sup>−6</sup> C · 60 V<br>= 240·10<sup>−6</sup> J<br>= 2,4·10<sup>−4</sup> J</div><p>Aus 240 wird 2,4, indem das Komma 2 Stellen nach links rückt. Dafür steigt die Hochzahl um 2: −6 + 2 = −4.</p><p>Einheit: C · V = J (Joule).</p><p class="err"><b>Häufiger Fehler:</b> „W = 2,4“ ohne Zehnerpotenz und ohne J.</p>`)}
+  ${st(5,'Taschenrechner',`<p>Zehnerpotenzen tippst du mit der Taste <b>×10<sup>x</sup></b> (bei manchen Rechnern <b>EXP</b> oder <b>EE</b>) ein:</p><div class="calc">4 [×10<sup>x</sup>] (−) 6 × 60 = 2,4·10<sup>−4</sup></div><p>Für das Minus vor der Hochzahl nimmst du die Taste <b>(−)</b>, nicht die Minus-Taste fürs Rechnen.</p>`)}
+  <div class="merke"><b>So sieht ein vollständiger Rechenweg aus:</b><br>Gegeben (in Grundeinheiten) → Gesucht → Formel → Einsetzen mit Einheiten → Ergebnis mit Zehnerpotenz und Einheit.</div>
+  <div class="navrow"><a class="btn ghost" href="#start">Zurück</a><a class="btn" href="#a1">Weiter: Aufgabe 1</a></div>
+  </section>`;
+}
+function endePage(){
+  return `<section class="page" id="p-ende" hidden>
+  <h2>Fertig mit den Aufgaben?</h2>
+  <div class="list" id="overview2"></div>
+  <div class="box"><h3>Kontrolliere dein Heft</h3>
+   <ol>
+    <li>Steht bei jeder Aufgabe ein <b>Rechenweg</b>, nicht nur das Ergebnis?</li>
+    <li>Hast du <b>cm, mm, kV und µC</b> vor dem Rechnen umgerechnet?</li>
+    <li>Hat jedes Ergebnis seine <b>Einheit</b> (V/m, V, N, J)?</li>
+    <li>Steht bei kleinen Zahlen die <b>Zehnerpotenz</b> dabei, z. B. 1·10<sup>−4</sup> J statt „1“?</li>
+   </ol></div>
+  <div class="warnbox">Was zählt, ist der <b>Rechenweg im Heft</b>. Ein grünes Ergebnis in der App allein reicht nicht.</div>
+  <div class="box"><h3>Noch Zeit übrig?</h3><p>Dann rechne die Zusatzaufgaben. Die Werte sind nur für dich ausgewürfelt.</p><a class="btn" href="#zusatz1">Zusatzaufgaben (freiwillig)</a></div>
+  <div class="navrow"><a class="btn ghost" href="#a9">Zurück</a><a class="btn ghost" href="#start">Zur Übersicht</a></div>
+  </section>`;
+}
+
+/* ---------- Aufbau ---------- */
+let ALL=[];
+function build(){
+  ALL=T.map(t=>Object.assign({key:'a'+t.id},t)).concat(Z.map((t,i)=>Object.assign({key:'zusatz'+(i+1)},t)));
+  $('#pages').innerHTML=startPage()+musterPage()+ALL.map((t,i)=>taskPage(t,i,ALL)).join('')+endePage();
+  wire();
+}
+function wire(){
+  $$('[data-check]').forEach(b=>b.addEventListener('click',()=>{ const p=findPart(b.dataset.check); if(p) checkPart(p); }));
+  $$('[data-hint]').forEach(b=>b.addEventListener('click',()=>{ const p=findPart(b.dataset.hint), ol=$(`#hints-${p.id}`); const n=ol.children.length;
+    if(n<p.hints.length){ const li=document.createElement('li'); li.innerHTML=p.hints[n]; ol.appendChild(li); }
+    if(ol.children.length>=p.hints.length){ b.disabled=true; b.textContent='Keine weiteren Tipps'; } else b.textContent='Noch ein Tipp'; }));
+  $$('[data-in]').forEach(el=>{ el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const p=findPart(el.dataset.in.split('-')[0]); if(p) checkPart(p);} }); });
+  $$('[data-reroll]').forEach(b=>b.addEventListener('click',()=>{ S.seed=1+Math.floor(Math.random()*1e6); ['Z1a','Z1b','Z2a'].forEach(k=>{delete S.done[k];}); Object.keys(S.val).forEach(k=>{ if(k.startsWith('Z')) delete S.val[k]; }); save(); Z=makeZ(); const h=location.hash; build(); renderNav(); show(); if(location.hash!==h) location.hash=h; }));
+  const sd=$('#showdraw'); if(sd) sd.addEventListener('click',()=>{ S.drawn=true; save(); $('#drawcmp').classList.remove('hidden'); $('#drawcmp').scrollIntoView({behavior:'smooth',block:'start'}); });
+  $$('[data-chk]').forEach(c=>c.addEventListener('change',()=>{ S.chk[c.dataset.chk]=c.checked; save(); }));
+}
+function findPart(id){ for(const t of ALL) for(const p of t.parts) if(p.id===id) return p; return null; }
+function taskDone(t){ return t.parts.every(p=>S.done[p.id]); }
+function updatePills(){ ALL.forEach(t=>t.parts.forEach(p=>{ const el=$(`#pill-${p.id}`); if(el) el.textContent=S.done[p.id]?'✓ erledigt':''; })); }
+function renderNav(){
+  const items=[['start','Start'],['muster','Muster']].concat(T.map(t=>['a'+t.id,t.id])).concat([['zusatz1','Z1'],['zusatz2','Z2'],['ende','Ende']]);
+  $('#tabs').innerHTML=items.map(([k,l])=>{ const t=ALL.find(x=>x.key===k); const d=t&&taskDone(t); return `<a href="#${k}" data-nav="${k}" class="${d?'done':''}">${d?'✓ ':''}${l}</a>`; }).join('');
+  const main=T, nd=main.filter(taskDone).length;
+  $('#progbar').style.width=(100*nd/main.length)+'%';
+  $('#progtxt').textContent=`${nd} von ${main.length} Aufgaben erledigt`;
+  const ov=ALL.map(t=>{ const d=taskDone(t), n=t.parts.filter(p=>S.done[p.id]).length; return `<a class="li" href="#${t.key}"><span class="n">${t.id}</span><span class="t">${t.title}</span><span class="s${d?' ok':''}">${d?'✓ erledigt':n+'/'+t.parts.length}</span></a>`; }).join('');
+  ['#overview','#overview2'].forEach(s=>{ const el=$(s); if(el) el.innerHTML=ov; });
+  markNav();
+}
+function markNav(){ const h=cur(); $$('nav.tabs a').forEach(a=>{ if(a.dataset.nav===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }); }
+function cur(){ const keys=['start','muster','ende'].concat(ALL.map(t=>t.key)); let h=(location.hash||'').slice(1); return keys.indexOf(h)<0?'start':h; }
+function show(){
+  const h=cur();
+  $$('#pages .page').forEach(p=>{ p.hidden=(p.id!=='p-'+h); });
+  markNav();
+  const a=$(`nav.tabs a[data-nav="${h}"]`); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+build(); renderNav(); show();
+})();
+</script>
+</body>
+</html>
