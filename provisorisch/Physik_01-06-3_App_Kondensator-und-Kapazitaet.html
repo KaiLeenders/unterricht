@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kondensator und Kapazität</title>
+<meta name="claude:search" content="Mobile Lern-Webapp für den Physikunterricht: Zwei Plattenkondensatoren werden virtuell an eine einstellbare Spannungsquelle gelegt, die Ladung wird abgelesen und in ein Q-U-Diagramm eingetragen. Dazu Ergebnisprüfung für Übungsaufgaben zur Kapazität C = Q/U und ein Exit-Quiz mit drei Fragen und Selbsteinschätzung. Schlichtes Stationen-Layout mit Reitern, für Smartphones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: eine Spalte fürs Handy, Stationen als Reiter oben, Kondensator oben – Aufgaben darunter */
+:root{
+  --bg:#f2f5f6; --surface:#ffffff; --ink:#15232b; --muted:#56666f; --line:#d3dce0;
+  --accent:#0c6a72; --accent-ink:#ffffff; --accent-soft:#e0eff0;
+  --plus:#c52e3a; --minus:#2456c8; --equi:#1b874c; --force:#c96a00;
+  --pa:#0c6a72; --pb:#b5560f;
+  --ok:#1b874c; --ok-soft:#e2f2e8; --bad:#c52e3a; --bad-soft:#fbe6e8; --merke:#ebf6ef;
+  --fl:#7d8b93; --fieldbg:#f6f9fa;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161a; --surface:#16222a; --ink:#e5eef1; --muted:#9bb0b8; --line:#2a3a43;
+    --accent:#52b9c1; --accent-ink:#05191b; --accent-soft:#143037;
+    --plus:#ff6c77; --minus:#7aa2ff; --equi:#52cf8b; --force:#ffa847;
+    --pa:#52b9c1; --pb:#ffa060;
+    --ok:#52cf8b; --ok-soft:#163224; --bad:#ff6c77; --bad-soft:#3a1c21; --merke:#14302a;
+    --fl:#7f949c; --fieldbg:#1b2a32; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e161a; --surface:#16222a; --ink:#e5eef1; --muted:#9bb0b8; --line:#2a3a43;
+  --accent:#52b9c1; --accent-ink:#05191b; --accent-soft:#143037;
+  --plus:#ff6c77; --minus:#7aa2ff; --equi:#52cf8b; --force:#ffa847;
+  --pa:#52b9c1; --pb:#ffa060;
+  --ok:#52cf8b; --ok-soft:#163224; --bad:#ff6c77; --bad-soft:#3a1c21; --merke:#14302a;
+  --fl:#7f949c; --fieldbg:#1b2a32; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+header.top{padding:18px 0 10px}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:30px;margin-top:2px}
+h2{font-size:24px;margin:4px 0 8px}
+h3{font-size:19px}
+p{margin:0 0 10px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;display:flex;align-items:center;gap:6px}
+nav.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+nav.tabs .chk{font-size:12px;font-weight:700;color:var(--ok)}
+nav.tabs a[aria-current="page"] .chk{color:var(--accent-ink)}
+.page{padding-top:14px}
+.page[hidden]{display:none}
+.intro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 4px;margin-bottom:12px}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 10px 12px;margin-bottom:14px}
+.lab svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lab .probe{cursor:grab;touch-action:none}
+.lab .hit{fill:transparent}
+.labtitle{font-size:13px;color:var(--muted);margin:2px 4px 4px}
+.readout{display:flex;flex-wrap:wrap;gap:6px 14px;font-variant-numeric:tabular-nums;font-size:17px;padding:6px 6px 2px}
+.readout b{font-weight:700}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;padding:6px 6px 0;font-size:15px}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);height:30px}
+.ctrl output{font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;padding:10px 6px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 6px 0}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:8px 4px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.btn{font:inherit;font-size:16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:42px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.task{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px 12px;margin-bottom:12px}
+.task.isdone{border-left-color:var(--ok)}
+.task.merke{background:var(--merke)}
+.th{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.tno{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:18px;font-variant-numeric:tabular-nums}
+.th h3{flex:1}
+.pill{font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.prompt{margin-bottom:8px}
+.fgroup+.fgroup{margin-top:10px}
+.gtitle{font-weight:700;font-size:15px;margin:0 0 4px}
+.fields{display:flex;flex-wrap:wrap;gap:8px 16px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:15px;color:var(--muted)}
+.inrow{display:flex;align-items:center;gap:6px}
+.field input{font:inherit;font-size:17px;width:5.6em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.field.sci input{width:4.4em}
+.field input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.field input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.ten{font-size:17px}
+select{font:inherit;font-size:16px;padding:5px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+select.exp{font-size:14px;padding:2px 2px;position:relative;top:-8px}
+select.ok{border-color:var(--ok);background:var(--ok-soft)}
+select.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unit{color:var(--muted)}
+.pm{font:inherit;font-size:16px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.gap{line-height:2.2;margin:0}
+.actions{display:flex;gap:8px;margin-top:10px}
+.hints{margin:10px 0 0;padding-left:22px;color:var(--ink)}
+.hints:empty{display:none}
+.hints li{margin-bottom:4px;font-size:16px}
+.hints li::marker{color:var(--accent);font-weight:700}
+.fb{margin-top:8px;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.fb .why{color:var(--ink);display:block;margin-top:2px}
+.cards{display:grid;gap:10px;margin:8px 0 16px}
+.card{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .cn{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:15px}
+.card h3{margin:2px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .prog{font-size:13px;margin-top:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+.recall{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;margin:12px 0}
+.auftrag{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;margin:0 0 12px}
+.next{display:flex;justify-content:flex-end;margin-top:6px}
+.next a{text-decoration:none}
+.res-st{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.res-t{padding:8px 0;border-top:1px solid var(--line)}
+.res-t:first-of-type{border-top:0}
+.res-t .rh{display:flex;gap:8px;align-items:baseline;font-weight:700}
+.res-t .rh .st{margin-left:auto;font-size:12px;white-space:nowrap}
+.res-t .rh .st.ok{color:var(--ok)}
+.res-t .rh .st.open{color:var(--muted)}
+.res-t ul{margin:4px 0 0;padding-left:20px;font-variant-numeric:tabular-nums}
+.res-t .ms{margin:4px 0 0}
+.res-t .ms em{font-style:normal;font-weight:700;text-decoration:underline;text-decoration-color:var(--ok);text-underline-offset:3px}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+/* SVG */
+.fieldbg{fill:var(--fieldbg)}
+.fl{stroke:var(--fl);stroke-width:1.4}
+.fla{fill:var(--fl)}
+.equi{stroke:var(--equi);stroke-width:2;stroke-dasharray:6 5}
+.plate-p{fill:var(--plus)}
+.plate-m{fill:var(--minus)}
+.sign{font:700 22px var(--f-body)}
+.sign.p{fill:var(--plus)}
+.sign.m{fill:var(--minus)}
+.small,.tick{font:13px var(--f-body);fill:var(--muted)}
+.axis{stroke:var(--muted);stroke-width:1.3}
+.grid{stroke:var(--line);stroke-width:1}
+.pc{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.pt{font:700 15px var(--f-body);fill:var(--ink);pointer-events:none}
+.probe.a .pc{stroke:var(--pa)} .probe.a .pt{fill:var(--pa)}
+.probe.b .pc{stroke:var(--pb)} .probe.b .pt{fill:var(--pb)}
+.probe.pos .pc{stroke:var(--plus)} .probe.pos .pt{fill:var(--plus)}
+.probe.neg .pc{stroke:var(--minus)} .probe.neg .pt{fill:var(--minus)}
+.force{stroke:var(--force);stroke-width:4;stroke-linecap:round}
+.forceh{fill:var(--force)}
+.flab{font:700 15px var(--f-body);fill:var(--force)}
+.mpt{fill:var(--accent)}
+.cur{fill:none;stroke:var(--ink);stroke-width:2}
+.gl-now{stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+.gl-now-dot{fill:var(--accent)}
+.gl-saved{stroke:var(--muted);stroke-width:2.5;stroke-dasharray:7 5}
+.gl-saved-dot{fill:var(--muted)}
+.zero{stroke:var(--ink);stroke-width:1.6}
+.lvl-p{stroke:var(--plus);stroke-width:3}
+.lvl-m{stroke:var(--minus);stroke-width:3}
+.lvl-pt{font:13px var(--f-body);fill:var(--plus)}
+.lvl-mt{font:13px var(--f-body);fill:var(--minus)}
+.dash-a{stroke:var(--pa);stroke-width:1.5;stroke-dasharray:4 4}
+.dash-b{stroke:var(--pb);stroke-width:1.5;stroke-dasharray:4 4}
+.dot-a{fill:var(--pa)} .dot-b{fill:var(--pb)}
+.lab-a{font:700 15px var(--f-body);fill:var(--pa)}
+.lab-b{font:700 15px var(--f-body);fill:var(--pb)}
+.brk{stroke:var(--ink);stroke-width:2;fill:none}
+.brkt{font:700 16px var(--f-body);fill:var(--ink)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<style>
+/* Ergänzungen Einheit 06 */
+.meters{display:flex;gap:10px;padding:8px 6px 0}
+.meter{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
+.meter .ml{font-size:13px;color:var(--muted)}
+.meter .mv{font-family:var(--f-display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.meter.u .mv{color:var(--accent)}
+.meter.q .mv{color:var(--force)}
+.wire{stroke:var(--ink);stroke-width:2.2;fill:none}
+.src{fill:var(--surface);stroke:var(--ink);stroke-width:2.2}
+.chg{font:700 15px var(--f-body);text-anchor:middle;dominant-baseline:central}
+.chg.p{fill:var(--plus)} .chg.m{fill:var(--minus)}
+.ptA{fill:var(--pa)} .ptB{fill:var(--pb)}
+.legA{font:700 13px var(--f-body);fill:var(--pa)} .legB{font:700 13px var(--f-body);fill:var(--pb)}
+table.mt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px;margin:6px 0 0}
+table.mt th,table.mt td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+table.mt th{background:var(--accent-soft);font-weight:700}
+.big{font-family:var(--f-display);font-size:44px;font-weight:700;text-align:center;line-height:1.1;margin:6px 0}
+.amp{display:flex;gap:8px;margin-top:8px}
+.amp button{flex:1;font:inherit;font-size:15px;padding:10px 4px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.amp button[data-a="g"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.amp button[data-a="y"][aria-pressed="true"]{background:#d9a400;border-color:#d9a400;color:#111}
+.amp button[data-a="r"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.endcard{border-radius:14px;padding:14px;margin-top:12px;border:3px solid var(--line);background:var(--surface)}
+.endcard.g{border-color:var(--ok)} .endcard.y{border-color:#d9a400} .endcard.r{border-color:var(--bad)}
+.lock{font-size:14px;color:var(--muted);margin-top:6px}
+.reset{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Physik FOEB · Elektrisches Feld · Einheit 06</div>
+  <h1>Kondensator und Kapazität</h1>
+</header>
+<nav class="tabs" aria-label="Stationen">
+  <a href="#start" data-nav="start">Start</a>
+  <a href="#station-1" data-nav="station-1">Station 1</a>
+  <a href="#station-2" data-nav="station-2">Station 2</a>
+  <a href="#pruefen" data-nav="pruefen">Prüfen</a>
+  <a href="#exit" data-nav="exit">Exit</a>
+</nav>
+
+<!-- START -->
+<section class="page" id="p-start">
+  <div class="recall"><b>Leitfrage:</b> Auf einem Elko steht <b>470 µF</b>. Was bedeutet das?</div>
+  <h2>So arbeitet ihr zu zweit</h2>
+  <ol>
+    <li><b>Person A</b> bedient das Handy und liest die Messgeräte ab.</li>
+    <li><b>Person B</b> trägt die Werte ins Arbeitsblatt ein. Person A kontrolliert.</li>
+    <li>Nach Station 1 <b>tauscht ihr die Rollen</b>.</li>
+    <li>Ihr rechnet und zeichnet beide. Am Ende muss jede und jeder alles erklären können.</li>
+  </ol>
+  <div class="cards">
+    <a class="card" href="#station-1"><div class="cn">Station 1</div><h3>Kondensator A messen</h3><p>Wie hängt die Ladung Q von der Spannung U ab?</p></a>
+    <a class="card" href="#station-2"><div class="cn">Station 2</div><h3>Kondensator B messen</h3><p>Speichert ein anderer Kondensator mehr Ladung?</p></a>
+    <a class="card" href="#pruefen"><div class="cn">Nach dem Tafelbild</div><h3>Ergebnisse prüfen</h3><p>Hier kontrolliert ihr eure Rechnungen aus Teil B.</p></a>
+    <a class="card" href="#exit"><div class="cn">Am Ende der Stunde</div><h3>Exit</h3><p>Drei Fragen – jede und jeder allein.</p></a>
+  </div>
+  <div class="next"><a class="btn" href="#station-1">Los geht’s: Station 1</a></div>
+</section>
+
+<!-- STATION 1 -->
+<section class="page" id="p-station-1" hidden>
+  <h2>Station 1 · Kondensator A</h2>
+  <div class="intro"><p>Der Kondensator A ist an eine Spannungsquelle angeschlossen. Mit dem Schieberegler stellst du die Spannung <b>U</b> ein.</p><p>Das Ladungsmessgerät zeigt die Ladung <b>Q</b> auf der + Platte. Auf der − Platte sitzt genauso viel negative Ladung.</p></div>
+  <div class="lab">
+    <div class="labtitle">Kondensator A an der Spannungsquelle</div>
+    <svg id="svg1" viewBox="0 0 340 240" role="img" aria-label="Kondensator A an einer Spannungsquelle"></svg>
+    <div class="ctrl"><label for="r1">Spannung U</label><input type="range" id="r1" min="0" max="12" step="1"><output id="o1"></output></div>
+    <div class="meters"><div class="meter u"><div class="ml">Spannungsmesser</div><div class="mv" id="mu1"></div></div><div class="meter q"><div class="ml">Ladungsmessgerät</div><div class="mv" id="mq1"></div></div></div>
+    <div class="btnrow"><button type="button" class="btn" id="add1">Messpunkt eintragen</button><button type="button" class="btn ghost" id="clr1">Messpunkte A löschen</button></div>
+  </div>
+  <div class="lab">
+    <div class="labtitle">Diagramm: Ladung Q über der Spannung U</div>
+    <svg id="g1" viewBox="0 0 340 230" role="img" aria-label="Diagramm Ladung über Spannung"></svg>
+    <div id="t1"></div>
+  </div>
+  <div class="auftrag"><b>Auf dem Arbeitsblatt:</b> Aufgabe A1. Miss bei <b>3 V, 6 V, 9 V und 12 V</b>.<br><b>Danach: Rollen tauschen!</b></div>
+  <div class="next"><a class="btn" href="#station-2">Weiter: Station 2</a></div>
+</section>
+
+<!-- STATION 2 -->
+<section class="page" id="p-station-2" hidden>
+  <h2>Station 2 · Kondensator B</h2>
+  <div class="intro"><p>Kondensator B hat <b>größere Platten</b>, und sie stehen <b>näher zusammen</b>. Miss genauso wie bei Station 1.</p><p>Im Diagramm siehst du deine Messpunkte von A zum Vergleich.</p></div>
+  <div class="lab">
+    <div class="labtitle">Kondensator B an der Spannungsquelle</div>
+    <svg id="svg2" viewBox="0 0 340 240" role="img" aria-label="Kondensator B an einer Spannungsquelle"></svg>
+    <div class="ctrl"><label for="r2">Spannung U</label><input type="range" id="r2" min="0" max="12" step="1"><output id="o2"></output></div>
+    <div class="meters"><div class="meter u"><div class="ml">Spannungsmesser</div><div class="mv" id="mu2"></div></div><div class="meter q"><div class="ml">Ladungsmessgerät</div><div class="mv" id="mq2"></div></div></div>
+    <div class="btnrow"><button type="button" class="btn" id="add2">Messpunkt eintragen</button><button type="button" class="btn ghost" id="clr2">Messpunkte B löschen</button></div>
+  </div>
+  <div class="lab">
+    <div class="labtitle">Diagramm: Ladung Q über der Spannung U</div>
+    <svg id="g2" viewBox="0 0 340 230" role="img" aria-label="Diagramm Ladung über Spannung"></svg>
+    <div id="t2"></div>
+  </div>
+  <div class="auftrag"><b>Auf dem Arbeitsblatt:</b> Aufgaben A2 bis A4.</div>
+</section>
+
+<!-- PRÜFEN -->
+<section class="page" id="p-pruefen" hidden>
+  <h2>Ergebnisse prüfen · Teil B</h2>
+  <div class="intro"><p>Rechnet zuerst <b>jede und jeder allein</b> auf dem Blatt. Vergleicht dann eure Ergebnisse. Wenn ihr euch einig seid, prüft ihr hier.</p><p>Ist ein Ergebnis falsch, hilft der Knopf <b>Tipp</b>. Der Tipp verrät nicht das Ergebnis.</p></div>
+  <div id="checks"></div>
+</section>
+
+<!-- EXIT -->
+<section class="page" id="p-exit" hidden>
+  <h2>Exit · Was hast du heute gelernt?</h2>
+  <div class="intro"><p>Beantworte die drei Fragen <b>allein</b>. Du hast für jede Frage <b>nur einen Versuch</b>.</p></div>
+  <div id="exitq"></div>
+  <div id="exitend"></div>
+</section>
+
+<footer>Physik FOEB · Thema 01 Elektrisches Feld · Einheit 06 · Messwerte idealisiert. <button type="button" class="reset" id="reset">Alle Eingaben zurücksetzen</button></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const KEY='foeb-physik-01-06-app-v1';
+let S={U1:0,U2:0,pA:[],pB:[],chk:{},exit:{},amp:null};
+try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&typeof o==='object') S=Object.assign(S,o);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(v,d=2)=>Number(v).toLocaleString('de-DE',{maximumFractionDigits:d});
+const num=s=>{ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(',','.'); return s===''?NaN:Number(s); };
+const near=(a,b,rel=0.02)=>isFinite(a)&&Math.abs(a-b)<=Math.abs(b)*rel+1e-12;
+
+/* ---------- Kondensatoren (idealisiert) ---------- */
+const CAP={A:{C:20,h:120,gap:56,col:1},B:{C:50,h:176,gap:34,col:2}};   // C in µF -> Q in µC = C*U
+
+function capSVG(k,U){
+  const c=CAP[k], Q=c.C*U, cy=120, x0=196, xm=x0, xp=x0+c.gap, y1=cy-c.h/2, y2=cy+c.h/2;
+  let s='';
+  // Quelle (ideale Spannungsquelle: Kreis mit durchgehender Linie)
+  const sx=46, r=18;
+  s+=`<line x1="${sx}" y1="${cy-52}" x2="${sx}" y2="${cy+52}" class="wire"/>`;
+  s+=`<circle cx="${sx}" cy="${cy}" r="${r}" class="src"/><line x1="${sx}" y1="${cy-r}" x2="${sx}" y2="${cy+r}" class="wire"/>`;
+  s+=`<text x="${sx-26}" y="${cy-20}" class="sign p" style="font-size:18px">+</text><text x="${sx-26}" y="${cy+30}" class="sign m" style="font-size:18px">−</text>`;
+  s+=`<text x="${sx+24}" y="${cy+5}" class="small">${fmt(U)} V</text>`;
+  // Leitungen: + oben zur rechten Platte, − unten zur linken Platte
+  const top=Math.min(y1-14,cy-52), bot=Math.max(y2+14,cy+52);
+  s+=`<polyline points="${sx},${cy-52} ${sx},${top} ${xp+4},${top} ${xp+4},${y1}" class="wire"/>`;
+  s+=`<polyline points="${sx},${cy+52} ${sx},${bot} ${xm-4},${bot} ${xm-4},${y2}" class="wire"/>`;
+  // Feld zwischen den Platten (Deckkraft wächst mit U)
+  const op=(U/12*0.9).toFixed(2), nl=c.col===1?5:7;
+  for(let i=0;i<nl;i++){ const y=y1+(i+0.5)*c.h/nl; s+=`<line x1="${xp}" y1="${y}" x2="${xm}" y2="${y}" class="fl" opacity="${op}"/>`; }
+  // Platten
+  s+=`<rect x="${xm-8}" y="${y1}" width="8" height="${c.h}" rx="2" class="plate-m"/><rect x="${xp}" y="${y1}" width="8" height="${c.h}" rx="2" class="plate-p"/>`;
+  // Ladungen: ein Zeichen pro 20 µC
+  const n=Math.round(Q/20), per=Math.ceil(n/c.col)||1;
+  for(let i=0;i<n;i++){ const col=Math.floor(i/per), j=i%per, dy=c.h/(c.col===1?12:15), y=y1+dy*(j+0.5);
+    s+=`<text x="${xp+16+col*12}" y="${y}" class="chg p">+</text><text x="${xm-16-col*12}" y="${y}" class="chg m">−</text>`; }
+  s+=`<text x="${(xm+xp)/2}" y="${y2+30}" text-anchor="middle" class="lab-a" style="fill:var(--ink)">Kondensator ${k}</text>`;
+  return s;
+}
+
+function graphSVG(){
+  const X0=46,Y0=200,W=270,H=170, ux=W/12, uq=H/600; let s='';
+  for(let u=0;u<=12;u++){ const x=X0+u*ux; s+=`<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y0-H}" class="grid"/>`; if(u%3===0) s+=`<text x="${x}" y="${Y0+16}" text-anchor="middle" class="tick">${u}</text>`; }
+  for(let q=0;q<=600;q+=100){ const y=Y0-q*uq; s+=`<line x1="${X0}" y1="${y}" x2="${X0+W}" y2="${y}" class="grid"/><text x="${X0-6}" y="${y+4}" text-anchor="end" class="tick">${q}</text>`; }
+  s+=`<line x1="${X0}" y1="${Y0}" x2="${X0+W+6}" y2="${Y0}" class="axis"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y0-H-6}" class="axis"/>`;
+  s+=`<text x="${X0+W}" y="${Y0+30}" text-anchor="end" class="small">U in V</text><text x="${X0-40}" y="${Y0-H-14}" class="small">Q in µC</text>`;
+  S.pA.forEach(u=>{ s+=`<circle cx="${X0+u*ux}" cy="${Y0-CAP.A.C*u*uq}" r="5" class="ptA"/>`; });
+  S.pB.forEach(u=>{ s+=`<rect x="${X0+u*ux-5}" y="${Y0-CAP.B.C*u*uq-5}" width="10" height="10" class="ptB"/>`; });
+  s+=`<circle cx="${X0+12}" cy="${Y0-H+8}" r="5" class="ptA"/><text x="${X0+22}" y="${Y0-H+12}" class="legA">A</text>`;
+  s+=`<rect x="${X0+40}" y="${Y0-H+3}" width="10" height="10" class="ptB"/><text x="${X0+56}" y="${Y0-H+12}" class="legB">B</text>`;
+  return s;
+}
+function tableHTML(k){
+  const pts=(k==='A'?S.pA:S.pB).slice().sort((a,b)=>a-b);
+  if(!pts.length) return '<p class="lock">Noch keine Messpunkte. Tippe auf „Messpunkt eintragen“.</p>';
+  let h='<table class="mt"><tr><th>U in V</th>'+pts.map(u=>`<td>${u}</td>`).join('')+'</tr><tr><th>Q in µC</th>'+pts.map(u=>`<td>${CAP[k].C*u}</td>`).join('')+'</tr></table>';
+  return h;
+}
+function renderSt(i){
+  const k=i===1?'A':'B', U=S['U'+i];
+  $('#r'+i).value=U; $('#o'+i).textContent=U+' V';
+  $('#svg'+i).innerHTML=capSVG(k,U);
+  $('#mu'+i).textContent=fmt(U)+' V'; $('#mq'+i).textContent=fmt(CAP[k].C*U)+' µC';
+  $('#g1').innerHTML=graphSVG(); $('#g2').innerHTML=graphSVG();
+  $('#t1').innerHTML=tableHTML('A'); $('#t2').innerHTML=tableHTML('B');
+}
+[1,2].forEach(i=>{
+  const k=i===1?'pA':'pB';
+  $('#r'+i).addEventListener('input',e=>{ S['U'+i]=Number(e.target.value); save(); renderSt(i); });
+  $('#add'+i).addEventListener('click',()=>{ const U=S['U'+i]; if(U>0&&S[k].indexOf(U)<0){ S[k].push(U); save(); } renderSt(i); });
+  $('#clr'+i).addEventListener('click',()=>{ S[k]=[]; save(); renderSt(i); });
+});
+
+/* ---------- Prüfen (Teil B) ---------- */
+const EXPS=[3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12];
+function sciField(id,label,unit){ return `<div class="field sci"><label for="${id}m">${label}</label><div class="inrow"><input id="${id}m" inputmode="decimal" autocomplete="off"><span class="ten">· 10</span><select class="exp" id="${id}e" aria-label="Hochzahl">${'<option value=""></option>'+EXPS.map(e=>`<option value="${e}">${e}</option>`).join('')}</select><span class="unit">${unit}</span></div></div>`; }
+function numField(id,label,unit){ return `<div class="field"><label for="${id}">${label}</label><div class="inrow"><input id="${id}" inputmode="decimal" autocomplete="off"><span class="unit">${unit}</span></div></div>`; }
+function selField(id,label,opts){ return `<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value=""></option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`; }
+const sciVal=id=>{ const m=num($('#'+id+'m').value), e=$('#'+id+'e').value; return e===''?NaN:m*Math.pow(10,Number(e)); };
+const CHECKS=[
+ {no:'B1',t:'Umrechnen',html:sciField('b1a','a) 470 µF =','F')+sciField('b1b','b) 2,2 nF =','F')+numField('b1c','c) 0,0001 F =','µF'),
+  ok:()=>[near(sciVal('b1a'),4.7e-4),near(sciVal('b1b'),2.2e-9),near(num($('#b1c').value),100)],
+  tip:'Ersetze die Vorsilbe durch ihre Zehnerpotenz: µ = 10⁻⁶, n = 10⁻⁹. Bei c) fragst du: Wie oft passt 10⁻⁶ F in 0,0001 F?'},
+ {no:'B2',t:'Ladung berechnen',html:numField('b2','Q =','mC'),ok:()=>[near(num($('#b2').value),12)],
+  tip:'Stelle C = Q/U nach Q um. Rechne µF zuerst in F um. Am Ende: 1 mC = 10⁻³ C.'},
+ {no:'B3',t:'Kapazität bestimmen',html:numField('b3','C =','µF'),ok:()=>[near(num($('#b3').value),220)],
+  tip:'Rechne mC in C um und teile durch U. Das Ergebnis in F rechnest du am Ende in µF um.'},
+ {no:'B4',t:'Darf das?',html:numField('b4b','b) U =','V')+selField('b4c','c) zulässig?',['ja','nein']),ok:()=>[near(num($('#b4b').value),20),$('#b4c').value==='nein'],
+  tip:'U = Q/C. Setze Q und C in Grundeinheiten ein (C und F). Vergleiche dann mit der Zahl auf dem Elko.'},
+ {no:'B5',t:'Diagramm deuten',html:numField('b5a','C₁ =','µF')+numField('b5b','C₂ =','µF'),ok:()=>[near(num($('#b5a').value),40),near(num($('#b5b').value),15)],
+  tip:'Lies bei U = 10 V die Ladung jeder Geraden ab und teile durch 10 V. µC/V = µF.'},
+ {no:'Z',t:'Zusatz: Handy-Akku',html:numField('za','a) Q (Akku) =','C')+numField('zb','b) Q (Elko) =','C'),ok:()=>[near(num($('#za').value),14400),near(num($('#zb').value),0.01175,0.03)],
+  tip:'a) 4000 mAh = 4 A · 1 h. Eine Stunde hat 3600 s. b) Q = C · U mit C in F.'}
+];
+function buildChecks(){
+  $('#checks').innerHTML=CHECKS.map((c,i)=>`<div class="task" id="ck${i}"><div class="th"><span class="tno">${c.no}</span><h3>${c.t}</h3><span class="pill" id="pl${i}"></span></div><div class="fields">${c.html}</div><div class="actions"><button type="button" class="btn" data-ck="${i}">Prüfen</button><button type="button" class="btn ghost" data-tip="${i}">Tipp</button></div><ul class="hints" id="hn${i}"></ul><div class="fb" id="fb${i}"></div></div>`).join('');
+  CHECKS.forEach((c,i)=>{
+    const box=$('#ck'+i), inputs=$$('input,select',box);
+    inputs.forEach(el=>{ const v=(S.chk[el.id]); if(v!=null) el.value=v; el.addEventListener('input',()=>{ S.chk[el.id]=el.value; save(); el.classList.remove('ok','bad'); }); el.addEventListener('change',()=>{ S.chk[el.id]=el.value; save(); }); });
+    $(`[data-ck="${i}"]`).addEventListener('click',()=>check(i));
+    $(`[data-tip="${i}"]`).addEventListener('click',()=>{ $('#hn'+i).innerHTML=`<li>${c.tip}</li>`; });
+    if(S.chk['done'+i]) check(i,true);
+  });
+}
+function check(i,silent){
+  const c=CHECKS[i], box=$('#ck'+i), res=c.ok();
+  // Eingabefelder den Ergebnissen zuordnen (sci = Zahl + Hochzahl)
+  const groups=$$('.field',box);
+  groups.forEach((g,j)=>{ $$('input,select',g).forEach(el=>{ el.classList.remove('ok','bad'); el.classList.add(res[j]?'ok':'bad'); }); });
+  const all=res.every(Boolean);
+  box.classList.toggle('isdone',all); $('#pl'+i).textContent=all?'✓ richtig':'';
+  const fb=$('#fb'+i); fb.className='fb '+(all?'ok':'bad'); fb.textContent=all?'Alles richtig.':(silent?'':'Noch nicht alles richtig. Rot = noch einmal rechnen.');
+  if(!silent){ S.chk['done'+i]=true; save(); }
+}
+
+/* ---------- Exit ---------- */
+const EXIT=[
+ {q:'Ein Kondensator trägt bei 4 V die Ladung 60 µC. Welche Ladung trägt er bei 12 V?',o:['60 µC','120 µC','180 µC','240 µC'],a:2},
+ {q:'Ein Kondensator hat die Kapazität 1 F. Was bedeutet das?',o:['Er speichert bei jeder Spannung 1 C.','Er speichert pro Volt Spannung 1 C Ladung.','An ihm liegt immer die Spannung 1 V.'],a:1},
+ {q:'Ein Elko mit 220 µF wird an 10 V angeschlossen. Wie groß ist die Ladung Q?',num:2200,unit:'µC'}
+];
+function buildExit(){
+  $('#exitq').innerHTML=EXIT.map((e,i)=>{
+    const done=S.exit[i]!=null; let body='';
+    if(e.o) body='<div class="opts">'+e.o.map((o,j)=>`<label class="opt ${done&&j===e.a?'ok':''} ${done&&S.exit[i]===j&&j!==e.a?'bad':''}"><input type="radio" name="ex${i}" value="${j}" ${done?'disabled':''} ${done&&S.exit[i]===j?'checked':''}>${o}</label>`).join('')+'</div>';
+    else body=`<div class="fields">${numField('ex'+i,'Q =',e.unit)}</div>`;
+    return `<div class="task ${done?'isdone':''}"><div class="th"><span class="tno">E${i+1}</span><h3>${e.q}</h3></div>${body}<div class="actions"><button type="button" class="btn" data-ex="${i}" ${done?'disabled':''}>Antwort abgeben</button></div><div class="fb" id="exfb${i}"></div></div>`;
+  }).join('');
+  EXIT.forEach((e,i)=>{
+    if(!e.o){ const inp=$('#ex'+i); if(S.exit[i]!=null){ inp.value=S.exit[i]; inp.disabled=true; inp.classList.add(near(num(S.exit[i]),e.num)?'ok':'bad'); } }
+    const btn=$(`[data-ex="${i}"]`);
+    btn.addEventListener('click',()=>{
+      if(e.o){ const r=$(`input[name="ex${i}"]:checked`); if(!r){ $('#exfb'+i).className='fb bad'; $('#exfb'+i).textContent='Wähle zuerst eine Antwort.'; return; } S.exit[i]=Number(r.value); }
+      else { const v=$('#ex'+i).value; if(!isFinite(num(v))){ $('#exfb'+i).className='fb bad'; $('#exfb'+i).textContent='Gib zuerst eine Zahl ein.'; return; } S.exit[i]=v; }
+      save(); buildExit();
+    });
+    if(S.exit[i]!=null){ const ok=e.o?S.exit[i]===e.a:near(num(S.exit[i]),e.num); const fb=$('#exfb'+i); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?'Richtig.':(e.o?'Leider falsch. Die grüne Antwort ist richtig.':'Leider falsch. Richtig ist 2200 µC (= 2,2 mC).'); }
+  });
+  renderEnd();
+}
+function score(){ return EXIT.reduce((s,e,i)=>s+(S.exit[i]==null?0:(e.o?(S.exit[i]===e.a?1:0):(near(num(S.exit[i]),e.num)?1:0))),0); }
+function renderEnd(){
+  const n=Object.keys(S.exit).filter(k=>S.exit[k]!=null).length;
+  if(n<EXIT.length){ $('#exitend').innerHTML=''; return; }
+  const sc=score();
+  $('#exitend').innerHTML=`<div class="endcard ${S.amp||''}"><div class="gtitle">Dein Ergebnis</div><div class="big">${sc} von 3</div>
+  <div class="gtitle" style="margin-top:8px">Wie sicher fühlst du dich mit C = Q/U?</div>
+  <div class="amp" role="group" aria-label="Selbsteinschätzung"><button type="button" data-a="g" aria-pressed="${S.amp==='g'}">sicher</button><button type="button" data-a="y" aria-pressed="${S.amp==='y'}">teilweise</button><button type="button" data-a="r" aria-pressed="${S.amp==='r'}">unsicher</button></div>
+  <p class="lock">Lass diese Seite offen. Halte dein Handy hoch, wenn deine Lehrkraft danach fragt.</p></div>`;
+  $$('#exitend .amp button').forEach(b=>b.addEventListener('click',()=>{ S.amp=b.dataset.a; save(); renderEnd(); }));
+}
+
+/* ---------- Navigation ---------- */
+const PAGES=['start','station-1','station-2','pruefen','exit'];
+function show(){
+  let h=(location.hash||'').slice(1); if(PAGES.indexOf(h)<0) h='start';
+  PAGES.forEach(p=>{ $('#p-'+p).hidden=p!==h; });
+  $$('nav.tabs a').forEach(a=>{ if(a.dataset.nav===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  const cur=$(`nav.tabs a[data-nav="${h}"]`); if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:'nearest',inline:'center'});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+let armed=false; $('#reset').addEventListener('click',e=>{ if(!armed){ armed=true; e.target.textContent='Wirklich alles löschen? Noch einmal tippen.'; return; } try{localStorage.removeItem(KEY);}catch(err){} S={U1:0,U2:0,pA:[],pB:[],chk:{},exit:{},amp:null}; armed=false; e.target.textContent='Alle Eingaben zurücksetzen'; renderSt(1); renderSt(2); buildChecks(); buildExit(); location.hash='#start'; });
+renderSt(1); renderSt(2); buildChecks(); buildExit(); show();
+})();
+</script>
+</body>
+</html>
